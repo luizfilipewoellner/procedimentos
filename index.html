@@ -71,7 +71,8 @@ textarea{min-height:64px;resize:vertical}
 .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .filters .full{grid-column:1/-1}
 .filters label{font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;display:block;margin-bottom:3px}
-@media(min-width:721px){.filters{grid-template-columns:repeat(4,1fr)}}
+.filters .conv{grid-column:1/-1}
+@media(min-width:721px){.filters{grid-template-columns:repeat(5,1fr)}.filters .conv{grid-column:auto}}
 .statusSeg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
 .statusSeg .chip{text-align:center;font-weight:600;border-radius:10px}
 .listhead{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 8px;color:var(--mut);font-size:13px;gap:8px;flex-wrap:wrap}
@@ -85,7 +86,8 @@ textarea{min-height:64px;resize:vertical}
 .item .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item .ds{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;color:#fff;margin-right:6px;vertical-align:1px}
-.st{flex:none;font-size:12px;font-weight:650;border-radius:999px;padding:5px 10px;border:1px solid}
+.st{flex:none;font-size:12px;font-weight:650;border-radius:999px;padding:7px 11px;border:1px solid;cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.st .bx{width:14px;height:14px;border:2px solid currentColor;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;line-height:1}
 .st.ok{color:var(--ok);border-color:#b7dfc6;background:#eef8f1}
 .st.no{color:var(--warn);border-color:#f3d2a6;background:#fff7ec}
 .item input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--navy)}
@@ -194,6 +196,7 @@ table.sum tr.tot td{font-weight:700;border-top:2px solid var(--line)}
         <div><label>Até</label><select id="fAte"></select></div>
         <div><label>Hospital</label><select id="fHosp"></select></div>
         <div><label>Tipo</label><select id="fTipo"></select></div>
+        <div class="conv"><label>Convênio</label><select id="fConv"></select></div>
       </div>
       <div class="statusSeg" id="statusSeg">
         <div class="chip on" data-v="">Todos</div><div class="chip" data-v="no">A faturar</div><div class="chip" data-v="ok">Faturados</div>
@@ -202,7 +205,7 @@ table.sum tr.tot td{font-weight:700;border-top:2px solid var(--line)}
     <div class="listhead">
       <span id="regCount"></span>
       <span class="btns">
-        <button class="btn ghost sm" id="btnSelect">Selecionar</button>
+        <button class="btn ghost sm" id="btnSelect">Faturar vários</button>
         <button class="btn ghost sm" id="btnRelCsv">Relatório CSV</button>
         <button class="btn wine sm" id="btnRelPdf">Relatório PDF</button>
       </span>
@@ -383,7 +386,7 @@ const store = {
         state.pending = snap.metadata.hasPendingWrites; state.fromCache = snap.metadata.fromCache;
         setDot(); renderAll();
         if (!snap.metadata.fromCache) migrate();
-      }, err=>{ console.error(err); state.fbError=`<div class="banner"><b>Erro do Firebase:</b> ${esc(err.code||err.message)}${err.code==='permission-denied'?' — as regras do Firestore não liberam o seu usuário (confira o UID nas regras).':''}</div>`; renderAll(); });
+      }, err=>{ console.error(err); state.fbError=`<div class="banner"><b>Erro do Firebase:</b> ${esc(err.code||err.message)}${err.code==='permission-denied'?' — as regras do Firestore não liberam o seu usuário (confira o UID nas regras).<br>Seu UID neste login: <b style="user-select:all;-webkit-user-select:all">'+esc(state.user?.uid||'')+'</b>':''}</div>`; renderAll(); });
       const u2 = fsM.onSnapshot(fsM.doc(db,...CFG_DOC), d=>{ state.settings = mergeSettings(d.exists()?d.data():null); renderAll(); });
       this._unsub=[u1,u2];
     });
@@ -565,7 +568,7 @@ function renderPacHint(){
   if (!prev.length){ el.innerHTML=''; return; }
   const l=prev[0];
   el.innerHTML=`<div class="patient-hint">${prev.length} registro${prev.length>1?'s':''} anterior${prev.length>1?'es':''} · último: ${fmtD(l.data)} — ${TIPOS[l.tipo].nome} ${esc(l.hospital)}${descr(l)?' · '+esc(descr(l)):''} · <a id="verHist">ver histórico</a></div>`;
-  $('#verHist').onclick=()=>{ $('#q').value=state.form.paciente; $('#fDe').value=''; $('#fAte').value=''; $('#fHosp').value=''; $('#fTipo').value=''; setStatus(''); go('registros'); };
+  $('#verHist').onclick=()=>{ $('#q').value=state.form.paciente; $('#fDe').value=''; $('#fAte').value=''; $('#fHosp').value=''; $('#fTipo').value=''; $('#fConv').value=''; setStatus(''); go('registros'); };
 }
 function renderForm(){
   const f=state.form, s=state.settings, recs=procs();
@@ -660,7 +663,8 @@ function renderRecentes(){
 /* ============================ ITEM DE LISTA ============================ */
 function itemHTML(r, opts={}){
   const t=TIPOS[r.tipo];
-  const st = `<span class="st ${r.faturado?'ok':'no'}">${r.faturado?'Faturado':'A faturar'}</span>`;
+  const st = opts.check ? `<span class="st ${r.faturado?'ok':'no'}">${r.faturado?'Faturado':'A faturar'}</span>`
+    : `<button class="st ${r.faturado?'ok':'no'}" data-fat="${r.id}" title="Tocar para alterar"><span class="bx">${r.faturado?'✓':''}</span>${r.faturado?'Faturado':'A faturar'}</button>`;
   return `<div class="item ${opts.check&&state.sel.has(r.id)?'sel':''}" data-id="${r.id}">
     ${opts.check ? `<input type="checkbox" ${state.sel.has(r.id)?'checked':''}>` : ''}
     <div class="bar" style="background:${t.cor}"></div>
@@ -669,7 +673,10 @@ function itemHTML(r, opts={}){
     ${st}
   </div>`;
 }
-document.addEventListener('click', e=>{
+document.addEventListener('click', async e=>{
+  const fb=e.target.closest('[data-fat]');
+  if (fb){ e.stopPropagation(); const r=state.records.get(fb.dataset.fat); if(!r) return;
+    await store.save({...r, faturado:!r.faturado}); toast(`${r.paciente.split(' ')[0]}: ${!r.faturado?'faturado ✓':'voltou para a faturar'}`); return; }
   const it=e.target.closest('.item[data-id]'); if(!it) return;
   if (state.view==='registros' && state.selMode){
     const id=it.dataset.id; state.sel.has(id)?state.sel.delete(id):state.sel.add(id);
@@ -685,15 +692,16 @@ function fillSelect(sel, opts){
 }
 function setStatus(v){ state.status=v; $$('#statusSeg .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===v)); }
 $('#statusSeg').addEventListener('click',e=>{ const c=e.target.closest('.chip'); if(!c) return; setStatus(c.dataset.v); state.regLimit=200; renderRegistros(); });
-['#q','#fDe','#fAte','#fHosp','#fTipo'].forEach(s=>$(s).addEventListener(s==='#q'?'input':'change',()=>{ state.regLimit=200; renderRegistros(); }));
+['#q','#fDe','#fAte','#fHosp','#fTipo','#fConv'].forEach(s=>$(s).addEventListener(s==='#q'?'input':'change',()=>{ state.regLimit=200; renderRegistros(); }));
 function filtered(){
-  const q=norm($('#q').value), de=$('#fDe').value, ate=$('#fAte').value, h=$('#fHosp').value, t=$('#fTipo').value, st=state.status;
+  const q=norm($('#q').value), de=$('#fDe').value, ate=$('#fAte').value, h=$('#fHosp').value, t=$('#fTipo').value, cv=$('#fConv').value, st=state.status;
   return sorted(procs().filter(r=>{
     const m=(r.data||'').slice(0,7);
     if (de && m<de) return false;
     if (ate && m>ate) return false;
     if (h && r.hospital!==h) return false;
     if (t && r.tipo!==t) return false;
+    if (cv && r.convenio!==cv) return false;
     if (st==='no' && r.faturado) return false;
     if (st==='ok' && !r.faturado) return false;
     if (q){ const hay=norm([r.paciente,r.procedimento,r.atendimento,r.obs,r.convenio,r.veia].join(' ')); if(!q.split(/\s+/).every(w=>hay.includes(w))) return false; }
@@ -706,10 +714,11 @@ function renderRegistros(){
   fillSelect($('#fAte'), [['','Hoje'], ...ms.map(m=>[m,fmtMes(m)])]);
   fillSelect($('#fHosp'), [['','Todos'], ...hospNames().map(h=>[h,h])]);
   fillSelect($('#fTipo'), [['','Todos'], ...PROC.map(k=>[k,TIPOS[k].plural])]);
+  fillSelect($('#fConv'), [['','Todos'], ...[...new Set([...freq(procs(),'convenio'), ...state.settings.convenios])].map(c=>[c,c])]);
   const list=filtered();
   const nFat=list.filter(r=>r.faturado).length;
   $('#regCount').textContent = `${list.length} registro${list.length===1?'':'s'} · ${nFat} faturado${nFat===1?'':'s'} · ${list.length-nFat} a faturar`;
-  $('#btnSelect').classList.toggle('on',state.selMode); $('#btnSelect').textContent = state.selMode ? 'Concluir' : 'Selecionar';
+  $('#btnSelect').classList.toggle('on',state.selMode); $('#btnSelect').textContent = state.selMode ? 'Concluir' : 'Faturar vários';
   if (!list.length){ $('#regList').innerHTML='<div class="empty">Nenhum registro com esses filtros.</div>'; updSelBar(); return; }
   let html='', last='';
   for (const r of list.slice(0,state.regLimit)){
@@ -751,14 +760,14 @@ function relInfo(list){
   const tipos = t ? [t] : ORDEM_TITULO.filter(k=>list.some(r=>r.tipo===k));
   const h=$('#fHosp').value, st=state.status;
   let titulo = `Relatório ${tipos.map(k=>TIPOS[k].plural).join('/')} ${periodoLabel(list)}`.trim();
-  const extras=[h, st==='no'?'A faturar':st==='ok'?'Faturados':''].filter(Boolean);
+  const extras=[h, $('#fConv').value, st==='no'?'A faturar':st==='ok'?'Faturados':''].filter(Boolean);
   const tituloCompleto = titulo + (extras.length ? ' - '+extras.join(' - ') : '');
   const arquivo = tituloCompleto.replace(/\//g,'-').replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim();
   return {titulo, extras, tituloCompleto, arquivo, tipos};
 }
-const COLS_CSV=[['data','Data'],['tipo','Tipo'],['hospital','Hospital'],['local','Local'],['paciente','Paciente'],['nascimento','Nascimento'],['atendimento','Nº Atendimento'],['procedimento','Procedimento/Exame'],['funcao','Função'],['convenio','Convênio'],['veia','Veia'],['perna','Perna'],['concentracao','Concentração'],['membro','Membro'],['quantidade','Quantidade'],['obs','Observação'],['faturado','Faturado']];
+const COLS_CSV=[['faturado','Faturado'],['data','Data'],['tipo','Tipo'],['hospital','Hospital'],['local','Local'],['paciente','Paciente'],['nascimento','Nascimento'],['atendimento','Nº Atendimento'],['procedimento','Procedimento/Exame'],['funcao','Função'],['convenio','Convênio'],['veia','Veia'],['perna','Perna'],['concentracao','Concentração'],['membro','Membro'],['quantidade','Quantidade'],['obs','Observação']];
 function toCSV(list){
-  const cell=(r,k)=>{ let v=r[k]; if(k==='data'||k==='nascimento') v=fmtD(v); else if(k==='tipo') v=TIPOS[v]?.nome||v; else if(k==='faturado') v=v?'Sim':'Não'; v=String(v??''); return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
+  const cell=(r,k)=>{ let v=r[k]; if(k==='data'||k==='nascimento') v=fmtD(v); else if(k==='tipo') v=TIPOS[v]?.nome||v; else if(k==='faturado') v=v?'☑':'☐'; v=String(v??''); return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
   return '﻿'+COLS_CSV.map(c=>c[1]).join(';')+'\n'+list.map(r=>COLS_CSV.map(c=>cell(r,c[0])).join(';')).join('\n');
 }
 function download(name, content, type){
@@ -793,19 +802,23 @@ $('#btnRelPdf').onclick=async ()=>{
   doc.text(`Total: ${list.length}   ·   ${partes.join('   ·   ')}   ·   Faturados: ${nFat}   ·   A faturar: ${list.length-nFat}`, 12, 32);
   // tabela
   const multi = info.tipos.length>1;
-  const head=['Data','Paciente','Nº Atend.','Hospital','Convênio', ...(multi?['Tipo']:[]), 'Procedimento / Detalhes','Status'];
+  const head=['Fat.','Data','Paciente','Nº Atend.','Hospital','Convênio', ...(multi?['Tipo']:[]), 'Procedimento / Detalhes'];
   const det = r => r.tipo==='espuma' ? [r.veia, r.perna, r.concentracao].filter(Boolean).join(' · ')
                  : r.tipo==='doppler' ? [r.procedimento, r.membro, qtd(r)>1?qtd(r)+' exames':''].filter(Boolean).join(' · ')
                  : [r.procedimento, r.funcao&&r.funcao!=='Cirurgião'?'('+r.funcao+')':''].filter(Boolean).join(' ');
-  const body=list.map(r=>[fmtD(r.data), r.paciente, r.atendimento||'', r.hospital, r.convenio||'', ...(multi?[TIPOS[r.tipo].nome]:[]), det(r)+(r.obs?`  — ${r.obs}`:''), r.faturado?'Faturado':'A faturar']);
-  const stIdx=head.length-1;
+  const body=list.map(r=>['', fmtD(r.data), r.paciente, r.atendimento||'', r.hospital, r.convenio||'', ...(multi?[TIPOS[r.tipo].nome]:[]), det(r)+(r.obs?`  - ${r.obs}`:'')]);
   doc.autoTable({
     head:[head], body, startY:36, margin:{left:12,right:12,bottom:14},
     styles:{font:'helvetica', fontSize:8.5, cellPadding:1.8, overflow:'linebreak', lineColor:[227,230,236], lineWidth:0.1},
     headStyles:{fillColor:NAVY, textColor:255, fontStyle:'bold'},
     alternateRowStyles:{fillColor:[246,247,251]},
-    columnStyles:{0:{cellWidth:20},1:{cellWidth:58},2:{cellWidth:20},3:{cellWidth:24},4:{cellWidth:22},[stIdx]:{cellWidth:19,fontStyle:'bold'}},
-    didParseCell:d=>{ if(d.section==='body' && d.column.index===stIdx) d.cell.styles.textColor = d.cell.raw==='Faturado' ? [47,125,79] : [180,83,9]; },
+    columnStyles:{0:{cellWidth:11,halign:'center'},1:{cellWidth:20},2:{cellWidth:58},3:{cellWidth:20},4:{cellWidth:24},5:{cellWidth:22}},
+    didDrawCell:d=>{
+      if (d.column.index!==0 || d.section==='head') return;
+      const sz=4, x=d.cell.x+(d.cell.width-sz)/2, y=d.cell.y+(d.cell.height-sz)/2;
+      doc.setDrawColor(...NAVY); doc.setLineWidth(0.35); doc.rect(x,y,sz,sz);
+      if (list[d.row.index].faturado){ doc.setDrawColor(47,125,79); doc.setLineWidth(0.6); doc.line(x+0.8,y+2.1,x+1.7,y+3.1); doc.line(x+1.7,y+3.1,x+3.3,y+0.9); }
+    },
     didDrawPage:d=>{ const H=doc.internal.pageSize.getHeight(); doc.setFontSize(8); doc.setTextColor(120); doc.setFont('helvetica','normal');
       doc.text(info.tituloCompleto, 12, H-6); doc.text('Página '+doc.internal.getNumberOfPages(), W-12, H-6, {align:'right'}); }
   });
