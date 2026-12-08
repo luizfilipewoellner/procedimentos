@@ -50,6 +50,11 @@ textarea{min-height:64px;resize:vertical}
 .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .chip.add{border-style:dashed;color:var(--wine);border-color:#d9b3bd;font-weight:600}
 .addbox{display:flex;gap:6px;margin-top:8px}.addbox input{flex:1}
+.dateRow{display:flex;gap:6px;align-items:stretch}.dateRow input[type=text]{flex:1;min-width:0}
+.calBtn{position:relative;width:46px;flex:none;border:1px solid var(--line);border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;color:var(--navy);cursor:pointer;overflow:hidden}
+.calBtn svg{width:22px;height:22px;pointer-events:none}
+.calBtn input[type=date]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+input.bad{border-color:#dc2626!important;box-shadow:0 0 0 3px rgba(220,38,38,.12)!important}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .seg .chip{text-align:center;padding:10px 4px;font-weight:600;border-radius:10px}
 .seg .chip.on{color:#fff}
@@ -140,7 +145,11 @@ table.sum tr.tot td{font-weight:700;border-top:2px solid var(--line)}
       <div class="seg" id="tipoSeg"></div>
 
       <label class="f">Data</label>
-      <input type="date" id="f-data">
+      <div class="dateRow">
+        <input type="text" id="f-data" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off">
+        <label class="calBtn" title="Escolher no calendário"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><input type="date" id="f-dataCal" tabindex="-1"></label>
+        <button type="button" class="btn ghost" id="btnHoje">Hoje</button>
+      </div>
 
       <div data-f="hospital">
         <label class="f">Hospital</label>
@@ -158,7 +167,7 @@ table.sum tr.tot td{font-weight:700;border-top:2px solid var(--line)}
 
       <div class="row">
         <div data-f="atendimento"><label class="f">Nº atendimento</label><input type="text" id="f-atendimento" inputmode="numeric"></div>
-        <div data-f="nascimento"><label class="f">Nascimento</label><input type="date" id="f-nascimento"></div>
+        <div data-f="nascimento"><label class="f">Nascimento</label><input type="text" id="f-nascimento" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off"></div>
       </div>
 
       <div data-f="procedimento">
@@ -541,16 +550,43 @@ $('#formCard').addEventListener('click',e=>{
 });
 $('#f-paciente').addEventListener('change',()=>{
   readForm(); autofillPaciente(); const f=state.form;
-  $('#f-nascimento').value=f.nascimento||'';
+  $('#f-nascimento').value=fmtD(f.nascimento);
   if (f.tipo==='cirurgia') $$('#convBox .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===f.convenio));
   renderPacHint();
 });
 $('#f-paciente').addEventListener('input',()=>{ readForm(); renderPacHint(); });
 
+/* ---- datas digitadas (dd/mm/aaaa) ---- */
+function maskDate(v){ const d=v.replace(/\D/g,'').slice(0,8); return d.length>4 ? d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4) : d.length>2 ? d.slice(0,2)+'/'+d.slice(2) : d; }
+function parseBR(v, nasc){
+  const m=String(v||'').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/); if(!m) return '';
+  let [_,d,mo,y]=m; d=+d; mo=+mo; y=+y;
+  if (String(m[3]).length===2){ const cur=new Date().getFullYear()%100; y = nasc ? (y>cur ? 1900+y : 2000+y) : 2000+y; }
+  const dt=new Date(y,mo-1,d); if (dt.getFullYear()!==y || dt.getMonth()!==mo-1 || dt.getDate()!==d) return '';
+  const iso=`${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  if (nasc && iso>hoje()) return '';
+  return iso;
+}
+function bindDate(id, nasc, onOk){
+  const el=$(id);
+  el.addEventListener('input',()=>{ const pos=el.value.length; el.value=maskDate(el.value); el.classList.remove('bad'); });
+  el.addEventListener('blur',()=>{
+    if (!el.value.trim()){ el.classList.remove('bad'); return; }
+    const iso=parseBR(el.value,nasc);
+    if (!iso){ el.classList.add('bad'); toast(nasc?'Data de nascimento inválida':'Data inválida'); return; }
+    el.value=fmtD(iso); el.classList.remove('bad'); onOk && onOk(iso);
+  });
+}
+bindDate('#f-data', false, iso=>{ $('#f-dataCal').value=iso; readForm(); renderRecentes(); });
+bindDate('#f-nascimento', true);
+$('#f-dataCal').addEventListener('click',e=>{ try{ e.target.showPicker(); }catch{} });
+$('#f-dataCal').addEventListener('change',e=>{ if(!e.target.value) return; $('#f-data').value=fmtD(e.target.value); $('#f-data').classList.remove('bad'); readForm(); renderRecentes(); });
+$('#btnHoje').onclick=()=>{ const h=hoje(); $('#f-data').value=fmtD(h); $('#f-dataCal').value=h; $('#f-data').classList.remove('bad'); readForm(); renderRecentes(); };
+
 function readForm(){
   const f=state.form;
-  f.data=$('#f-data').value; f.paciente=$('#f-paciente').value.replace(/\s+/g,' ').trimStart();
-  f.atendimento=$('#f-atendimento').value.trim(); f.nascimento=$('#f-nascimento').value;
+  f.data=parseBR($('#f-data').value,false); f.paciente=$('#f-paciente').value.replace(/\s+/g,' ').trimStart();
+  f.atendimento=$('#f-atendimento').value.trim(); f.nascimento=parseBR($('#f-nascimento').value,true);
   if (f.tipo==='cirurgia') f.procedimento=$('#f-procedimento').value.trim();
   f.obs=$('#f-obs').value.trim();
 }
@@ -598,8 +634,8 @@ function renderForm(){
   }
   renderAddBox('convenio');
   // campos simples
-  $('#f-data').value=f.data||''; $('#f-paciente').value=f.paciente||''; $('#f-atendimento').value=f.atendimento||'';
-  $('#f-nascimento').value=f.nascimento||'';
+  $('#f-data').value=fmtD(f.data); $('#f-dataCal').value=f.data||''; $('#f-paciente').value=f.paciente||''; $('#f-atendimento').value=f.atendimento||'';
+  $('#f-nascimento').value=fmtD(f.nascimento);
   $('#f-procedimento').value = f.tipo==='cirurgia' ? (f.procedimento||'') : '';
   $('#f-obs').value=f.obs||'';
   const srcs={...s, _qtd:['1','2','3','4']};
@@ -626,7 +662,8 @@ $('#formCard').addEventListener('click',async e=>{
   readForm();
   const f=state.form;
   if (!f.paciente.trim()){ toast('Informe o paciente'); $('#f-paciente').focus(); return; }
-  if (!f.data){ toast('Informe a data'); return; }
+  if (!f.data){ toast('Informe uma data válida (dd/mm/aaaa)'); $('#f-data').classList.add('bad'); $('#f-data').focus(); return; }
+  if ($('#f-nascimento').value.trim() && !f.nascimento && CAMPOS[f.tipo].includes('nascimento')){ toast('Data de nascimento inválida'); $('#f-nascimento').classList.add('bad'); $('#f-nascimento').focus(); return; }
   if (!f.hospital){ toast('Escolha o hospital'); return; }
   const orig = state.editingId ? state.records.get(state.editingId) : null;
   const rec = {...EMPTY, ...(orig||{}), tipo:f.tipo, data:f.data, paciente:f.paciente.trim()};
