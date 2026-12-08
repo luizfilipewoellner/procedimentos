@@ -106,6 +106,11 @@ table.sum tr.tot td{font-weight:700;border-top:2px solid var(--line)}
 .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .kpi b{display:block;font-size:22px;color:var(--navy)}
 .kpi span{font-size:12px;color:var(--mut)}
+nav button{position:relative}
+nav .badge{position:absolute;top:0;right:2px;background:var(--wine);color:#fff;font-size:10px;font-weight:700;border-radius:999px;padding:1px 5px;min-width:16px;text-align:center;line-height:14px}
+@media(min-width:721px){nav .badge{position:static;background:#fff;color:var(--wine)}}
+.solic .ds{font-size:13px;color:var(--mut);margin-top:2px}.solic .proc{margin-top:6px;font-weight:550}
+.solicBanner{background:#eef3fb;border:1px solid #cdd9ee;color:var(--navy);border-radius:10px;padding:8px 10px;font-size:13px;margin:10px 0 0;display:flex;justify-content:space-between;gap:8px}
 #toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:50;font-weight:550;max-width:90vw;text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 #login{position:fixed;inset:0;background:var(--navy);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
@@ -131,6 +136,7 @@ table.sum tr.tot td{font-weight:700;border-top:2px solid var(--line)}
     <button data-v="lancar" class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Lançar</button>
     <button data-v="registros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Registros</button>
     <button data-v="resumo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>Resumo</button>
+    <button data-v="solicitadas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15h6"/></svg>Solicitadas</button>
     <button data-v="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
   </nav>
 </header>
@@ -195,6 +201,9 @@ table.sum tr.tot td{font-weight:700;border-top:2px solid var(--line)}
     </div>
     <div id="recentes"></div>
   </section>
+
+  <!-- ============ SOLICITADAS ============ -->
+  <section class="view" id="v-solicitadas"><div id="solicBody"></div></section>
 
   <!-- ============ REGISTROS ============ -->
   <section class="view" id="v-registros">
@@ -364,7 +373,7 @@ const store = {
       state.mode='local';
       ls.get('rp_registros',[]).forEach(r=>state.records.set(r.id,r));
       state.settings = mergeSettings(ls.get('rp_settings',null));
-      setDot(); renderAll(); migrate();
+      solicStoreInit(); setDot(); renderAll(); migrate();
       return;
     }
     state.mode='firebase';
@@ -397,7 +406,7 @@ const store = {
         if (!snap.metadata.fromCache) migrate();
       }, err=>{ console.error(err); state.fbError=`<div class="banner"><b>Erro do Firebase:</b> ${esc(err.code||err.message)}${err.code==='permission-denied'?' — as regras do Firestore não liberam o seu usuário (confira o UID nas regras).<br>Seu UID neste login: <b style="user-select:all;-webkit-user-select:all">'+esc(state.user?.uid||'')+'</b>':''}</div>`; renderAll(); });
       const u2 = fsM.onSnapshot(fsM.doc(db,...CFG_DOC), d=>{ state.settings = mergeSettings(d.exists()?d.data():null); renderAll(); });
-      this._unsub=[u1,u2];
+      this._unsub=[u1,u2,solicStoreInit()].filter(Boolean); prontInit();
     });
   },
   async save(rec){
@@ -475,8 +484,8 @@ const qtd = r => r.tipo==='doppler' ? (parseInt(r.quantidade)||1) : 1;
 
 /* ============================ RENDER GERAL ============================ */
 let _raf=0;
-function renderAll(){ cancelAnimationFrame(_raf); _raf=requestAnimationFrame(()=>{ renderDatalists(); renderBanner(); renderView(); }); }
-function renderView(){ ({lancar:renderForm, registros:renderRegistros, resumo:renderResumo, ajustes:renderAjustes})[state.view](); }
+function renderAll(){ cancelAnimationFrame(_raf); _raf=requestAnimationFrame(()=>{ renderDatalists(); renderBanner(); renderView(); updBadge(); }); }
+function renderView(){ ({lancar:renderForm, solicitadas:renderSolicitadas, registros:renderRegistros, resumo:renderResumo, ajustes:renderAjustes})[state.view](); }
 function go(v){
   state.view=v; $$('#nav button').forEach(b=>b.classList.toggle('act',b.dataset.v===v));
   $$('.view').forEach(s=>s.classList.toggle('act',s.id==='v-'+v)); window.scrollTo(0,0); renderView();
@@ -620,7 +629,7 @@ function renderForm(){
     const dm=dopplerMap(); hs=Object.keys(dm);
     if (!hs.includes(f.hospital)) { f.hospital=hs[0]||''; }
     if (dm[f.hospital]) f.convenio=dm[f.hospital];
-  } else hs=hospNames();
+  } else { hs=hospNames(); if (f.hospital && !hs.includes(f.hospital)) hs.push(f.hospital); }
   if (f.tipo==='cirurgia' && !f.funcao && !state.editingId) f.funcao='Cirurgião';
   $('#hospChips').innerHTML = chipsHTML(hs, f.hospital, false, f.tipo==='cirurgia' ? 'hospital' : null);
   renderAddBox('hospital');
@@ -651,6 +660,8 @@ function renderForm(){
   $('#formActions').innerHTML = editing
     ? `<button class="btn danger" data-a="del">Excluir</button><button class="btn ghost" data-a="dup">Duplicar</button><button class="btn wine" data-a="save">Salvar alterações</button>`
     : `<button class="btn ghost" data-a="save">Salvar</button><button class="btn wine" data-a="next">Salvar e próximo</button>`;
+  const sb=$('#solicBanner'); if (sb) sb.remove();
+  if (state.solicFrom){ $('#tipoSeg').insertAdjacentHTML('afterend', `<div class="solicBanner" id="solicBanner"><span>Lançando o pedido de ${fmtD(state.solicFrom.data)}${state.solicFrom.hospitalOrig?' · '+esc(state.solicFrom.hospitalOrig):''}</span><a id="solicCancel" style="cursor:pointer;text-decoration:underline">cancelar</a></div>`); $('#solicCancel').onclick=()=>{ resetForm(false); go('solicitadas'); }; }
   renderPacHint(); renderRecentes();
 }
 $('#formCard').addEventListener('click',async e=>{
@@ -675,7 +686,9 @@ $('#formCard').addEventListener('click',async e=>{
   if (!orig) rec.faturado=false;
   rec.id = state.editingId || newId();
   await store.save(rec);
+  const fromSolic=!!state.solicFrom && !orig; if (fromSolic) await concluirSolic(rec);
   ui.tipo=f.tipo; ui.hospital=f.hospital; ls.set('rp_ui',ui);
+  if (fromSolic){ toast('Cirurgia lançada ✓ — pedido resolvido'); resetForm(false); go('solicitadas'); return; }
   if (a==='next'){ toast('Salvo ✓'); resetForm(true); $('#f-paciente').focus(); }
   else { const wasEdit=!!state.editingId; toast(wasEdit?'Alterado ✓':'Salvo ✓'); const back=state._back; resetForm(false); if(wasEdit && back){ go(back); state._back=null; } }
 });
@@ -683,11 +696,11 @@ function resetForm(keepContext){
   const f=state.form;
   const base={...EMPTY, tipo:f.tipo, data: keepContext ? f.data : hoje(), hospital:f.hospital};
   if (keepContext){ base.convenio=f.convenio; base.funcao=f.funcao; if(f.tipo==='espuma') base.concentracao=f.concentracao; if(f.tipo==='doppler') base.procedimento=f.procedimento; }
-  state.form=base; state.editingId=null; state.adding=null; renderForm();
+  state.form=base; state.editingId=null; state.adding=null; state.solicFrom=null; renderForm();
 }
 function editRecord(id, back){
   const r=state.records.get(id); if(!r || !PROC.includes(r.tipo)) return;
-  state.form={...EMPTY,...r}; state.editingId=id; state._back=back||null; state.adding=null;
+  state.solicFrom=null; state.form={...EMPTY,...r}; state.editingId=id; state._back=back||null; state.adding=null;
   go('lancar');
 }
 function renderRecentes(){
@@ -862,6 +875,138 @@ $('#btnRelPdf').onclick=async ()=>{
   const blob=doc.output('blob');
   download(info.arquivo+'.pdf', blob, 'application/pdf'); toast('PDF gerado');
 };
+
+/* ============================ SOLICITADAS (vínculo com o prontuário) ============================ */
+const PRONT_CONFIG = {
+  apiKey: "AIzaSyDoP-tuiymkAkl7aLvvh6Kt9JKmOCSBg7o",
+  authDomain: "guias-atalhos.firebaseapp.com",
+  projectId: "guias-atalhos",
+  storageBucket: "guias-atalhos.firebasestorage.app",
+  messagingSenderId: "443270054595",
+  appId: "1:443270054595:web:6b4dd6d8b46af4b2879876"
+};
+const pront = { started:false, fb:null, user:null, docs:new Map(), pacs:new Map(), ready:false, err:'', unsub:null };
+state.solic = new Map(); state.solicTab='pend';
+if (!ui.solicDesde){ const d=new Date(); d.setDate(d.getDate()-60); ui.solicDesde=d.toISOString().slice(0,10); }
+
+function solicStoreInit(){
+  if (state.mode==='local'){ Object.entries(ls.get('rp_solic',{})).forEach(([k,v])=>state.solic.set(k,v)); return; }
+  const {fsM,db}=store.fb;
+  return fsM.onSnapshot(fsM.collection(db,'solicitacoes'), s=>{ s.docChanges().forEach(ch=>{ if(ch.type==='removed') state.solic.delete(ch.doc.id); else state.solic.set(ch.doc.id, ch.doc.data()); }); renderAll(); updBadge(); }, e=>console.error(e));
+}
+async function saveSolic(key, data){
+  if (data) state.solic.set(key,data); else state.solic.delete(key);
+  if (state.mode==='local'){ ls.set('rp_solic', Object.fromEntries(state.solic)); renderAll(); return; }
+  const {fsM,db}=store.fb; renderAll();
+  if (data) await fsM.setDoc(fsM.doc(db,'solicitacoes',key), data); else await fsM.deleteDoc(fsM.doc(db,'solicitacoes',key));
+}
+async function prontInit(){
+  if (pront.started || state.mode!=='firebase' || !store.fb) return; pront.started=true;
+  const base=`https://www.gstatic.com/firebasejs/${FB_VERSION}`;
+  const appM=await import(base+'/firebase-app.js'); const {authM,fsM}=store.fb;
+  const app=appM.initializeApp(PRONT_CONFIG,'prontuario');
+  const auth=authM.getAuth(app); const db=fsM.getFirestore(app);
+  pront.fb={auth,db};
+  authM.onAuthStateChanged(auth, user=>{
+    pront.user=user; pront.err=''; if(pront.unsub){ pront.unsub.forEach(f=>f()); pront.unsub=null; }
+    pront.docs.clear(); pront.pacs.clear(); pront.ready=false;
+    if (!user){ renderAll(); updBadge(); return; }
+    const onErr=e=>{ console.error(e); pront.err=e.code||e.message; renderAll(); };
+    const u1=fsM.onSnapshot(fsM.collection(db,'pacientes'), s=>{ s.docChanges().forEach(ch=>{ if(ch.type==='removed') pront.pacs.delete(ch.doc.id); else pront.pacs.set(ch.doc.id, ch.doc.data()); }); renderAll(); updBadge(); }, onErr);
+    const u2=fsM.onSnapshot(fsM.collectionGroup(db,'documentos'), s=>{
+      s.docChanges().forEach(ch=>{ const d=ch.doc.data(), k=ch.doc.ref.parent.parent.id+'/'+ch.doc.id;
+        if (ch.type==='removed' || d.ferramenta!=='internacao' || !d.completo) pront.docs.delete(k);
+        else pront.docs.set(k,{...d, id:ch.doc.id, pid:ch.doc.ref.parent.parent.id}); });
+      pront.ready=true; renderAll(); updBadge(); }, onErr);
+    pront.unsub=[u1,u2]; renderAll();
+  });
+}
+// casa nome do hospital/convênio do prontuário com as listas deste app
+function casar(txt, lista){
+  const t=' '+norm(txt).replace(/[^a-z0-9]+/g,' ')+' ';
+  let best=''; for (const c of lista){ const n=norm(c).replace(/[^a-z0-9]+/g,' ').trim(); if(n && t.includes(' '+n+' ') && n.length>norm(best).length) best=c; }
+  return best || String(txt||'').trim();
+}
+function solicitacoes(){
+  const out=new Map();
+  for (const d of pront.docs.values()){
+    const p=pront.pacs.get(d.pid)||{};
+    const data=d.dataSolicitacao||d.dataDoc||'';
+    const key=('p_'+d.pid+'_'+data).replace(/[\/]/g,'_');
+    const cur=out.get(key); if (cur && (cur.ts||0)>(d.ts||0)) continue;
+    out.set(key,{key, origem:'Prontuário', data, ts:d.ts||0, paciente:p.nome||'(paciente excluído)', nascimento:p.nascimento||'',
+      hospitalOrig:d.hospital||'', hospital:casar(d.hospital, hospNames()), convenio:casar(d.convenio||p.convenio||'', state.settings.convenios),
+      procedimento:d.procedimentos||d.descricao||''});
+  }
+  for (const r of all().filter(r=>r.tipo==='aih' && !r.realizado)){
+    const key='aih_'+r.id;
+    out.set(key,{key, origem:'Numbers (AIH)', aihId:r.id, data:r.data, ts:0, paciente:r.paciente, nascimento:r.nascimento, hospitalOrig:r.hospital, hospital:r.hospital, convenio:r.convenio, procedimento:r.procedimento, obs:r.obs});
+  }
+  return [...out.values()].sort((a,b)=>(b.data||'').localeCompare(a.data||''));
+}
+const pendentes = () => solicitacoes().filter(s=>!state.solic.has(s.key) && (s.data||'')>=ui.solicDesde);
+function updBadge(){ const b=$('#nav button[data-v=solicitadas]'); if(!b) return; const n=pront.user||state.mode==='local'?pendentes().length:0; let bd=b.querySelector('.badge'); if(!bd){ bd=document.createElement('span'); bd.className='badge'; b.appendChild(bd); } bd.textContent=n; bd.style.display=n?'':'none'; }
+
+function renderSolicitadas(){
+  const el=$('#solicBody');
+  if (state.mode!=='firebase'){ el.innerHTML='<div class="card">O vínculo com o prontuário só funciona com o Firebase configurado.</div>'; return; }
+  prontInit();
+  if (!pront.user){
+    el.innerHTML=`<div class="card"><h2>Conectar ao prontuário</h2>
+      <div class="hint" style="margin-top:0">Entre com o <b>mesmo e-mail e senha do prontuário</b>. É só uma vez neste aparelho.</div>
+      <label class="f">E-mail</label><input type="email" id="pr-email" autocomplete="username">
+      <label class="f">Senha</label><input type="password" id="pr-pass" autocomplete="current-password">
+      <div class="hint" id="pr-err" style="color:#b91c1c"></div>
+      <div class="actions"><button class="btn wine" id="pr-btn">Conectar</button></div></div>`;
+    const go_=async ()=>{ $('#pr-err').textContent=''; try{ await store.fb.authM.signInWithEmailAndPassword(pront.fb.auth,$('#pr-email').value.trim(),$('#pr-pass').value); }catch(e){ $('#pr-err').textContent = /invalid-credential|wrong-password|user-not-found/.test(e.code)?'E-mail ou senha incorretos.':'Erro: '+(e.code||e.message); } };
+    $('#pr-btn').onclick=go_; $('#pr-pass').addEventListener('keydown',e=>{ if(e.key==='Enter') go_(); });
+    if (!pront.fb) el.querySelector('#pr-btn').disabled=true, setTimeout(renderSolicitadas,400);
+    return;
+  }
+  const lista = solicitacoes().filter(s=>(s.data||'')>=ui.solicDesde);
+  const pend = lista.filter(s=>!state.solic.has(s.key)), res = lista.filter(s=>state.solic.has(s.key));
+  const show = state.solicTab==='pend' ? pend : res;
+  let html=`<div class="card">
+      <label class="f">Mostrar pedidos desde</label><input type="text" id="solDesde" inputmode="numeric" maxlength="10" value="${fmtD(ui.solicDesde)}">
+      <div class="statusSeg" style="grid-template-columns:1fr 1fr" id="solTab"><div class="chip ${state.solicTab==='pend'?'on':''}" data-v="pend">Pendentes (${pend.length})</div><div class="chip ${state.solicTab==='res'?'on':''}" data-v="res">Resolvidas (${res.length})</div></div>
+    ${pront.err?`<div class="banner" style="margin:10px 0 0">Erro ao ler o prontuário: ${esc(pront.err)}</div>`:''}${!pront.ready&&!pront.err?'<div class="hint">Carregando pedidos do prontuário…</div>':''}</div>`;
+  if (!show.length) html+=`<div class="empty">${state.solicTab==='pend'?'Nenhuma cirurgia pendente. 🎉':'Nada resolvido neste período.'}</div>`;
+  for (const s of show){
+    const st=state.solic.get(s.key);
+    html+=`<div class="card solic" data-key="${esc(s.key)}">
+      <div class="nm" style="font-weight:650;font-size:16px">${esc(s.paciente)}</div>
+      <div class="ds">${fmtD(s.data)} · <b>${esc(s.hospital||'Hospital não informado')}</b>${s.convenio?' · '+esc(s.convenio):''}${s.nascimento?' · nasc. '+fmtD(s.nascimento):''}</div>
+      <div class="proc">${esc(s.procedimento||'(procedimento não informado)')}</div>
+      ${s.obs?`<div class="hint" style="margin-top:2px">${esc(s.obs)}</div>`:''}
+      <div class="hint" style="margin-top:2px">Origem: ${esc(s.origem)}</div>
+      <div class="actions" style="margin-top:10px">${ st
+        ? `<span class="st ${st.status==='realizada'?'ok':'no'}" style="cursor:default">${st.status==='realizada'?'Realizada · lançada em '+fmtD((st.data||'')):'Cancelada'}</span><button class="btn ghost sm" data-sa="reabrir" style="flex:0">Reabrir</button>`
+        : `<button class="btn ghost" data-sa="cancelar">Cancelar pedido</button><button class="btn wine" data-sa="lancar">Realizada → lançar</button>`}</div>
+    </div>`;
+  }
+  html+=`<div class="hint" style="text-align:center;margin:14px 0">Conectado ao prontuário como ${esc(pront.user.email||'')} · <a id="prOut">desconectar</a></div>`;
+  el.innerHTML=html;
+  $('#prOut').onclick=()=>store.fb.authM.signOut(pront.fb.auth);
+  $('#solTab').onclick=e=>{ const c=e.target.closest('.chip'); if(c){ state.solicTab=c.dataset.v; renderSolicitadas(); } };
+  const sd=$('#solDesde'); sd.addEventListener('input',()=>sd.value=maskDate(sd.value));
+  sd.addEventListener('change',()=>{ const iso=parseBR(sd.value,false); if(!iso){ toast('Data inválida'); sd.value=fmtD(ui.solicDesde); return; } ui.solicDesde=iso; ls.set('rp_ui',ui); renderSolicitadas(); updBadge(); });
+}
+$('#solicBody').addEventListener('click', async e=>{
+  const b=e.target.closest('[data-sa]'); if(!b) return;
+  const key=b.closest('[data-key]').dataset.key, s=solicitacoes().find(x=>x.key===key); if(!s) return;
+  if (b.dataset.sa==='cancelar'){ if(!confirm(`Cancelar o pedido de ${s.paciente}?`)) return; await saveSolic(key,{status:'cancelada', data:hoje(), ts:Date.now()}); if(s.aihId){ const r=state.records.get(s.aihId); if(r) await store.save({...r, realizado:true, obs:[r.obs,'Cancelada'].filter(Boolean).join(' · ')}); } toast('Pedido cancelado'); return; }
+  if (b.dataset.sa==='reabrir'){ await saveSolic(key,null); toast('Pedido reaberto'); return; }
+  if (b.dataset.sa==='lancar'){
+    state.form={...EMPTY, tipo:'cirurgia', data:hoje(), paciente:s.paciente, nascimento:s.nascimento||'', hospital:s.hospital||'', convenio:s.convenio||'', procedimento:s.procedimento||'', funcao:'Cirurgião'};
+    state.editingId=null; state._back=null; state.adding=null; state.solicFrom=s;
+    go('lancar'); toast('Confira a data e a função e salve');
+  }
+});
+async function concluirSolic(rec){
+  const s=state.solicFrom; if(!s) return; state.solicFrom=null;
+  await saveSolic(s.key,{status:'realizada', registroId:rec.id, data:rec.data, ts:Date.now()});
+  if (s.aihId){ const r=state.records.get(s.aihId); if(r) await store.save({...r, realizado:true}); }
+}
 
 /* ============================ RESUMO ============================ */
 $('#resAno').addEventListener('change',renderResumo); $('#resHosp').addEventListener('change',renderResumo);
