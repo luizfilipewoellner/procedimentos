@@ -938,10 +938,8 @@ function solicitacoes(){
       hospitalOrig:d.hospital||'', hospital:casar(d.hospital, hospNames()), convenio:casar(d.convenio||p.convenio||'', state.settings.convenios),
       procedimento:d.procedimentos||d.descricao||''});
   }
-  for (const r of all().filter(r=>r.tipo==='aih' && !r.realizado)){
-    const key='aih_'+r.id;
-    out.set(key,{key, origem:'Numbers (AIH)', aihId:r.id, data:r.data, ts:0, paciente:r.paciente, nascimento:r.nascimento, hospitalOrig:r.hospital, hospital:r.hospital, convenio:r.convenio, procedimento:r.procedimento, obs:r.obs});
-  }
+  // Ônix / Hapvida: solicitação feita pelo prontuário do próprio hospital — fica fora desta lista
+  for (const [k,v] of out){ if (/\bonix\b|hapvida/.test(norm(v.hospitalOrig+' '+v.hospital+' '+v.convenio))) out.delete(k); }
   return [...out.values()].sort((a,b)=>(b.data||'').localeCompare(a.data||''));
 }
 const pendentes = () => solicitacoes().filter(s=>!state.solic.has(s.key) && (s.data||'')>=ui.solicDesde);
