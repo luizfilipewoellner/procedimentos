@@ -31,7 +31,7 @@ nav svg{width:20px;height:20px}
 main{max-width:860px;margin:0 auto;padding:14px 14px calc(90px + var(--safe-b))}
 @media (max-width:720px){
   nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + var(--safe-b));justify-content:space-around;z-index:30}
-  nav button{flex-direction:column;gap:2px;color:var(--mut);font-size:11px;padding:4px 6px}
+  nav button{flex-direction:column;gap:2px;color:var(--mut);font-size:11px;padding:4px 10px}
   nav button.act{background:none;color:var(--wine)}
 }
 .view{display:none}.view.act{display:block}
@@ -46,34 +46,38 @@ textarea{min-height:64px;resize:vertical}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;cursor:pointer;font-size:14px;user-select:none;-webkit-user-select:none;white-space:nowrap}
 .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
-.chips.small .chip{padding:5px 10px;font-size:13px}
-.seg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.seg .chip{text-align:center;padding:9px 4px;font-weight:600;border-radius:10px}
+.chip.add{border-style:dashed;color:var(--wine);border-color:#d9b3bd;font-weight:600}
+.addbox{display:flex;gap:6px;margin-top:8px}.addbox input{flex:1}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg .chip{text-align:center;padding:10px 4px;font-weight:600;border-radius:10px}
 .seg .chip.on{color:#fff}
 .seg .chip[data-v=cirurgia].on{background:var(--c-cirurgia);border-color:var(--c-cirurgia)}
 .seg .chip[data-v=espuma].on{background:var(--c-espuma);border-color:var(--c-espuma)}
 .seg .chip[data-v=doppler].on{background:var(--c-doppler);border-color:var(--c-doppler)}
-.seg .chip[data-v=consulta].on{background:var(--c-consulta);border-color:var(--c-consulta)}
-.seg .chip[data-v=aih].on{background:var(--c-aih);border-color:var(--c-aih)}
+.fixed{background:#f6f7fb;border-radius:10px;padding:9px 11px;font-weight:600;color:var(--navy)}
+.fixed span{font-weight:400;color:var(--mut)}
 .btn{border:0;border-radius:10px;padding:11px 16px;font-weight:650;cursor:pointer;background:var(--navy);color:#fff}
 .btn.wine{background:var(--wine)}.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
 .btn.danger{background:#fff;color:#b91c1c;border:1px solid #f3c4c4}
 .btn.sm{padding:7px 11px;font-size:13px}
+.btn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .btn:disabled{opacity:.45;cursor:default}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .actions .btn{flex:1}
-.toggle{display:flex;align-items:center;gap:10px;margin-top:14px;cursor:pointer;font-weight:550}
-.toggle input{width:22px;height:22px;accent-color:var(--ok)}
 .hint{font-size:13px;color:var(--mut);margin-top:6px}
 .hint a{color:var(--wine);cursor:pointer;text-decoration:underline}
-details.more{margin-top:12px}details.more summary{cursor:pointer;color:var(--navy);font-weight:600;font-size:14px}
 .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .filters .full{grid-column:1/-1}
-@media(min-width:721px){.filters{grid-template-columns:2fr 1fr 1fr 1fr 1fr}.filters .full{grid-column:auto}}
-.listhead{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 8px;color:var(--mut);font-size:13px;gap:8px}
+.filters label{font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;display:block;margin-bottom:3px}
+@media(min-width:721px){.filters{grid-template-columns:repeat(4,1fr)}}
+.statusSeg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.statusSeg .chip{text-align:center;font-weight:600;border-radius:10px}
+.listhead{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 8px;color:var(--mut);font-size:13px;gap:8px;flex-wrap:wrap}
+.listhead .btns{display:flex;gap:6px;flex-wrap:wrap}
 .day{font-size:12px;font-weight:700;color:var(--mut);margin:14px 4px 6px;text-transform:uppercase;letter-spacing:.4px}
 .item{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px;cursor:pointer}
 .item:hover{border-color:#cfd5df}
+.item.sel{border-color:var(--navy);background:#f5f7fc}
 .bar{width:4px;align-self:stretch;border-radius:3px;flex:none}
 .item .main{flex:1;min-width:0}
 .item .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -82,10 +86,7 @@ details.more{margin-top:12px}details.more summary{cursor:pointer;color:var(--nav
 .st{flex:none;font-size:12px;font-weight:650;border-radius:999px;padding:5px 10px;border:1px solid}
 .st.ok{color:var(--ok);border-color:#b7dfc6;background:#eef8f1}
 .st.no{color:var(--warn);border-color:#f3d2a6;background:#fff7ec}
-.st.na{color:var(--mut);border-color:var(--line);background:#fafafa}
 .item input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--navy)}
-.grp{display:flex;align-items:center;justify-content:space-between;margin:16px 2px 8px}
-.grp h3{margin:0;font-size:15px;color:var(--navy)}
 table.sum{width:100%;border-collapse:collapse;font-size:14px}
 table.sum th,table.sum td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 table.sum th:first-child,table.sum td:first-child{text-align:left}
@@ -96,19 +97,20 @@ table.sum tr.tot td{font-weight:700;border-top:2px solid var(--line)}
 .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .kpi b{display:block;font-size:22px;color:var(--navy)}
 .kpi span{font-size:12px;color:var(--mut)}
-#toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:50;font-weight:550}
+#toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:50;font-weight:550;max-width:90vw;text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 #login{position:fixed;inset:0;background:var(--navy);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
 #login .card{width:100%;max-width:360px}
 .banner{background:#fff7ec;border:1px solid #f3d2a6;color:#7c4a03;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
 .empty{text-align:center;color:var(--mut);padding:30px 10px}
 .edithead{display:flex;align-items:center;justify-content:space-between}
-.edithead .tag{font-size:12px}
 .patient-hint{background:#f6f7fb;border-radius:10px;padding:8px 10px}
-.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px}
-.fatbar{position:sticky;bottom:calc(70px + var(--safe-b));background:var(--navy);color:#fff;border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px;margin-top:12px;z-index:10}
-.fatbar span{flex:1;font-weight:600}
-@media(min-width:721px){.fatbar{bottom:14px}}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.selbar{position:sticky;bottom:calc(70px + var(--safe-b));background:var(--navy);color:#fff;border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:8px;margin-top:12px;z-index:10;flex-wrap:wrap}
+.selbar span{flex-basis:100%;font-weight:600}
+.selbar .btn{flex:1}
+.selbar .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+@media(min-width:721px){.selbar{bottom:14px}}
 </style>
 </head>
 <body>
@@ -119,7 +121,6 @@ table.sum tr.tot td{font-weight:700;border-top:2px solid var(--line)}
   <nav id="nav">
     <button data-v="lancar" class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Lançar</button>
     <button data-v="registros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Registros</button>
-    <button data-v="faturar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Faturar</button>
     <button data-v="resumo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>Resumo</button>
     <button data-v="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
   </nav>
@@ -134,28 +135,31 @@ table.sum tr.tot td{font-weight:700;border-top:2px solid var(--line)}
       <div class="edithead"><h2 id="formTitle">Novo registro</h2><span id="formEditTag"></span></div>
       <div class="seg" id="tipoSeg"></div>
 
-      <div class="row" style="margin-top:12px">
-        <div><label class="f" id="lblData">Data</label><input type="date" id="f-data"></div>
-        <div data-f="local"><label class="f">Local</label><select id="f-local"></select></div>
-      </div>
+      <label class="f">Data</label>
+      <input type="date" id="f-data">
 
-      <label class="f">Hospital</label>
-      <div class="chips" id="hospChips"></div>
+      <div data-f="hospital">
+        <label class="f">Hospital</label>
+        <div class="chips" id="hospChips"></div>
+        <div id="addBox-hospital"></div>
+      </div>
+      <div data-f="espumaInfo">
+        <label class="f">Local</label>
+        <div class="fixed" id="espumaInfo"></div>
+      </div>
 
       <label class="f">Paciente</label>
       <input type="text" id="f-paciente" list="dl-pacientes" autocomplete="off" autocapitalize="words" placeholder="Nome completo">
       <div id="pacHint" class="hint"></div>
 
       <div class="row">
-        <div data-f="atendimento"><label class="f">Nº atendimento / prontuário</label><input type="text" id="f-atendimento" inputmode="numeric"></div>
+        <div data-f="atendimento"><label class="f">Nº atendimento</label><input type="text" id="f-atendimento" inputmode="numeric"></div>
         <div data-f="nascimento"><label class="f">Nascimento</label><input type="date" id="f-nascimento"></div>
-        <div data-f="telefone"><label class="f">Telefone</label><input type="tel" id="f-telefone"></div>
       </div>
 
       <div data-f="procedimento">
         <label class="f">Procedimento</label>
-        <div class="chips small" id="procChips" style="margin-bottom:6px"></div>
-        <input type="text" id="f-procedimento" list="dl-proc" autocomplete="off" placeholder="Ex.: Varizes Bilateral + Doppler Intraop">
+        <input type="text" id="f-procedimento" autocomplete="off" placeholder="Ex.: Varizes Bilateral + Doppler Intraop">
       </div>
 
       <div data-f="exame"><label class="f">Exame</label><div class="chips" data-chips="exame" data-src="exames"></div></div>
@@ -168,22 +172,11 @@ table.sum tr.tot td{font-weight:700;border-top:2px solid var(--line)}
 
       <div data-f="convenio">
         <label class="f">Convênio</label>
-        <div class="chips small" id="convChips" style="margin-bottom:6px"></div>
-        <input type="text" id="f-convenio" list="dl-conv" autocomplete="off" placeholder="SUS, HPM, Unimed…">
+        <div id="convBox"></div>
+        <div id="addBox-convenio"></div>
       </div>
 
-      <details class="more" data-f="terceiros" id="terceirosBox">
-        <summary>Auxílio para outro cirurgião (quem operou / quem cobrar)</summary>
-        <div class="row">
-          <div><label class="f">Quem operou</label><input type="text" id="f-operou" list="dl-medicos" autocomplete="off"></div>
-          <div><label class="f">Quem cobrar</label><input type="text" id="f-cobrar" list="dl-medicos" autocomplete="off"></div>
-        </div>
-      </details>
-
       <div data-f="obs"><label class="f">Observação</label><textarea id="f-obs" rows="2"></textarea></div>
-
-      <label class="toggle" data-f="faturado"><input type="checkbox" id="f-faturado"> Faturado</label>
-      <label class="toggle" data-f="realizado"><input type="checkbox" id="f-realizado"> Cirurgia já realizada</label>
 
       <div class="actions" id="formActions"></div>
     </div>
@@ -195,30 +188,30 @@ table.sum tr.tot td{font-weight:700;border-top:2px solid var(--line)}
     <div class="card">
       <div class="filters">
         <input type="text" id="q" class="full" placeholder="Buscar paciente, procedimento, nº…" autocomplete="off">
-        <select id="fMes"></select>
-        <select id="fHosp"></select>
-        <select id="fTipo"></select>
-        <select id="fStatus">
-          <option value="">Todos</option><option value="no">A faturar</option><option value="ok">Faturados</option>
-          <option value="aihp">AIH não realizada</option>
-        </select>
+        <div><label>De</label><select id="fDe"></select></div>
+        <div><label>Até</label><select id="fAte"></select></div>
+        <div><label>Hospital</label><select id="fHosp"></select></div>
+        <div><label>Tipo</label><select id="fTipo"></select></div>
+      </div>
+      <div class="statusSeg" id="statusSeg">
+        <div class="chip on" data-v="">Todos</div><div class="chip" data-v="no">A faturar</div><div class="chip" data-v="ok">Faturados</div>
       </div>
     </div>
-    <div class="listhead"><span id="regCount"></span><span><button class="btn ghost sm" id="btnCsv">Exportar CSV</button></span></div>
+    <div class="listhead">
+      <span id="regCount"></span>
+      <span class="btns">
+        <button class="btn ghost sm" id="btnSelect">Selecionar</button>
+        <button class="btn ghost sm" id="btnRelCsv">Relatório CSV</button>
+        <button class="btn wine sm" id="btnRelPdf">Relatório PDF</button>
+      </span>
+    </div>
     <div id="regList"></div>
-  </section>
-
-  <!-- ============ FATURAR ============ -->
-  <section class="view" id="v-faturar">
-    <div class="card">
-      <div class="row">
-        <div><label class="f">Hospital</label><select id="fatHosp"></select></div>
-        <div><label class="f">Período</label><select id="fatMes"></select></div>
-      </div>
-      <div class="hint">Mostra só o que ainda não foi marcado como faturado. Marque e confirme no fim da página.</div>
+    <div class="selbar" id="selBar" style="display:none">
+      <span id="selCount"></span>
+      <button class="btn ghost sm" id="btnSelAll">Todos</button>
+      <button class="btn ghost sm" id="btnMarkNo">A faturar</button>
+      <button class="btn wine sm" id="btnMarkOk">Faturado</button>
     </div>
-    <div id="fatList"></div>
-    <div class="fatbar" id="fatBar" style="display:none"><span id="fatSel"></span><button class="btn wine sm" id="btnFat">Marcar como faturado</button></div>
   </section>
 
   <!-- ============ RESUMO ============ -->
@@ -232,30 +225,30 @@ table.sum tr.tot td{font-weight:700;border-top:2px solid var(--line)}
     <div class="card" id="contaCard"></div>
     <div class="card">
       <h2>Listas</h2>
-      <label class="f">Hospitais <span style="text-transform:none;font-weight:400">— um por linha; locais depois de “:” separados por vírgula</span></label>
-      <textarea id="s-hospitais" rows="6" class="mono"></textarea>
-      <label class="f">Convênios</label><textarea id="s-convenios" rows="3" class="mono"></textarea>
+      <div class="hint" style="margin-top:0">Um item por linha. Também dá para acrescentar hospital e convênio direto na tela de lançar, no botão “+ Novo”.</div>
       <div class="row">
-        <div><label class="f">Funções</label><textarea id="s-funcoes" rows="3" class="mono"></textarea></div>
-        <div><label class="f">Membros</label><textarea id="s-membros" rows="3" class="mono"></textarea></div>
+        <div><label class="f">Hospitais (cirurgias)</label><textarea id="s-hospitais" rows="7" class="mono"></textarea></div>
+        <div><label class="f">Convênios</label><textarea id="s-convenios" rows="7" class="mono"></textarea></div>
       </div>
+      <label class="f">Locais de Doppler <span style="text-transform:none;font-weight:400">— “Local: Convênio” (deixe sem convênio para escolher na hora)</span></label>
+      <textarea id="s-doppler" rows="3" class="mono"></textarea>
+      <label class="f">Exames Doppler</label><textarea id="s-exames" rows="4" class="mono"></textarea>
       <div class="row">
         <div><label class="f">Veias</label><textarea id="s-veias" rows="4" class="mono"></textarea></div>
         <div><label class="f">Concentrações</label><textarea id="s-concentracoes" rows="4" class="mono"></textarea></div>
       </div>
-      <label class="f">Exames Doppler</label><textarea id="s-exames" rows="4" class="mono"></textarea>
-      <label class="f">Médicos (quem operou / quem cobrar)</label><textarea id="s-medicos" rows="4" class="mono"></textarea>
-      <label class="f">Tipos que aparecem em “Faturar”</label>
-      <div class="chips" id="s-fattipos"></div>
+      <div class="row">
+        <div><label class="f">Funções</label><textarea id="s-funcoes" rows="3" class="mono"></textarea></div>
+        <div><label class="f">Membros</label><textarea id="s-membros" rows="3" class="mono"></textarea></div>
+      </div>
       <div class="actions"><button class="btn" id="btnSaveSettings">Salvar listas</button></div>
     </div>
     <div class="card">
       <h2>Dados</h2>
-      <div class="hint" style="margin-top:0;margin-bottom:10px">Importar não duplica: registros com o mesmo identificador são ignorados.</div>
+      <div class="hint" style="margin-top:0;margin-bottom:10px">Importar não duplica: registros que já existem são ignorados.</div>
       <div class="actions" style="margin-top:0">
         <button class="btn ghost" id="btnImport">Importar arquivo (.json)</button>
         <button class="btn ghost" id="btnBackup">Baixar backup (.json)</button>
-        <button class="btn ghost" id="btnCsvAll">Exportar tudo (CSV p/ Numbers)</button>
       </div>
       <input type="file" id="fileImport" accept=".json,application/json" hidden>
       <div class="hint" id="dataInfo"></div>
@@ -272,14 +265,11 @@ table.sum tr.tot td{font-weight:700;border-top:2px solid var(--line)}
 </div></div>
 
 <div id="toast"></div>
-<datalist id="dl-pacientes"></datalist><datalist id="dl-proc"></datalist><datalist id="dl-conv"></datalist><datalist id="dl-medicos"></datalist>
+<datalist id="dl-pacientes"></datalist>
 
 <script type="module">
 /* =====================================================================
-   CONFIGURAÇÃO DO FIREBASE
-   Deixe apiKey vazio para usar só neste aparelho (modo local).
-   Para sincronizar entre iPhone, iPad e Mac, cole aqui a configuração
-   do seu projeto (Console Firebase → Configurações do projeto → Seus apps → Web).
+   CONFIGURAÇÃO DO FIREBASE  (deixe apiKey vazio para usar só neste aparelho)
    ===================================================================== */
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyDJa2Sjj2vbpuPkk3ROEQy0ie9ERF56n44",
@@ -291,34 +281,40 @@ const FIREBASE_CONFIG = {
   measurementId: "G-J4LC1G5MJX"
 };
 const FB_VERSION = "10.12.2";
-const COL = "procedimentos";      // coleção dos registros
-const CFG_DOC = ["config", "app"]; // documento das listas
+const COL = "procedimentos";
+const CFG_DOC = ["config", "app"];
+const PDF_LIBS = [
+  "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+  "https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"
+];
+const MEDICO = "Dr. Luiz Filipe Woellner · Cirurgia Vascular e Endovascular · CRM-PR 42978";
 
 /* ===================================================================== */
 const TIPOS = {
-  cirurgia:{nome:'Cirurgia',cor:'var(--c-cirurgia)'},
-  espuma:{nome:'Espuma',cor:'var(--c-espuma)'},
-  doppler:{nome:'Doppler',cor:'var(--c-doppler)'},
-  consulta:{nome:'Consulta',cor:'var(--c-consulta)'},
-  aih:{nome:'AIH',cor:'var(--c-aih)'}
+  cirurgia:{nome:'Cirurgia',plural:'Cirurgias',cor:'var(--c-cirurgia)',rgb:[122,32,54]},
+  espuma:{nome:'Espuma',plural:'Espumas',cor:'var(--c-espuma)',rgb:[31,122,140]},
+  doppler:{nome:'Doppler',plural:'Doppler',cor:'var(--c-doppler)',rgb:[59,91,165]},
+  consulta:{nome:'Consulta',plural:'Consultas',cor:'var(--c-consulta)'},
+  aih:{nome:'AIH',plural:'AIHs',cor:'var(--c-aih)'}
 };
+const PROC = ['cirurgia','espuma','doppler'];           // tipos lançados e listados
+const ORDEM_TITULO = ['espuma','cirurgia','doppler'];   // ordem no nome do relatório
+const ESPUMA = {hospital:'Santa Casa', local:'Ambulatório SUS', convenio:'SUS'};
 const CAMPOS = {
-  cirurgia:['local','atendimento','nascimento','procedimento','funcao','convenio','terceiros','obs','faturado'],
-  espuma:['atendimento','perna','veia','concentracao','convenio','obs','faturado'],
-  doppler:['atendimento','exame','membro','quantidade','convenio','obs','faturado'],
-  consulta:['local','telefone','convenio','obs','faturado'],
-  aih:['atendimento','nascimento','procedimento','convenio','obs','realizado']
+  cirurgia:['hospital','atendimento','nascimento','procedimento','funcao','convenio','obs'],
+  espuma:['espumaInfo','atendimento','perna','veia','concentracao','obs'],
+  doppler:['hospital','atendimento','exame','membro','quantidade','convenio','obs']
 };
+const FORM_FIELDS = ['hospital','local','atendimento','nascimento','procedimento','funcao','convenio','veia','perna','concentracao','membro','quantidade','obs'];
 const DEFAULT_SETTINGS = {
-  hospitais:[{nome:'Santa Casa',locais:['Centro Médico']},{nome:'Nossa Saúde',locais:['Nossa Saúde Curitiba','NAI Mar']},{nome:'Ônix',locais:[]},{nome:'Sugisawa',locais:[]},{nome:'INC',locais:[]},{nome:'Union',locais:[]}],
-  convenios:['SUS','HPM','Unimed','Amil','Particular','Bradesco','Copel','AMASPU','GEAP','ICS','FUSEX','Cindacta II'],
+  hospitais:[{nome:'Santa Casa',locais:[]},{nome:'Nossa Saúde',locais:[]},{nome:'Ônix',locais:[]},{nome:'Sugisawa',locais:[]},{nome:'INC',locais:[]},{nome:'Union',locais:[]}],
+  convenios:['SUS','HPM','Unimed','Nossa Saúde','Amil','Particular','Bradesco','Copel','AMASPU','GEAP','ICS'],
+  dopplerLocais:[{hospital:'Santa Casa',convenio:'SUS'},{hospital:'Nossa Saúde',convenio:'Nossa Saúde'}],
   funcoes:['Cirurgião','1 Auxiliar','2 Auxiliar'],
   membros:['MID','MIE','Bilateral'],
   veias:['VSM','VSP','Colaterais','Reticulares'],
   concentracoes:['3%','2%','1%','0,5%','0,25%'],
-  exames:['Doppler Venoso MMII','Doppler Arterial MMII','Doppler Carótidas','Doppler Venoso MMSS','Doppler Arterial MMSS','Doppler Jugulares e Subclávias'],
-  medicos:['Eu','Dr. Rodrigo Gribosi','Dr. Francisco Coral','Dr. Marco Lourenço','Dr. Felipe Franchini','Dr. André Benção','Dra. Jessica Prado','Dra. Giovanna Guarinello'],
-  faturarTipos:['cirurgia','espuma','doppler']
+  exames:['Doppler Venoso MMII','Doppler Arterial MMII','Doppler Carótidas','Doppler Venoso MMSS','Doppler Arterial MMSS','Doppler Jugulares e Subclávias']
 };
 const EMPTY = {id:'',tipo:'',data:'',hospital:'',local:'',paciente:'',nascimento:'',atendimento:'',telefone:'',procedimento:'',funcao:'',convenio:'',veia:'',perna:'',concentracao:'',membro:'',quantidade:'',operou:'',cobrar:'',obs:'',faturado:false,realizado:false};
 
@@ -333,23 +329,18 @@ const fmtMes = m => MESES[+m.slice(5,7)-1]+'/'+m.slice(0,4);
 const DIAS = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const newId = () => Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const ls = { get:(k,d)=>{ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch{ return d; } }, set:(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){ toast('Não consegui salvar neste aparelho'); } } };
-
-function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),1900); }
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),2200); }
 
 /* ============================ ESTADO ============================ */
 const state = {
-  records: new Map(),
-  settings: structuredClone(DEFAULT_SETTINGS),
-  view: 'lancar',
-  form: {...EMPTY, tipo:'cirurgia', data:hoje()},
-  editingId: null,
-  regLimit: 200,
-  fatSel: new Set(),
-  mode: 'local', user: null
+  records:new Map(), settings:structuredClone(DEFAULT_SETTINGS), view:'lancar',
+  form:{...EMPTY, data:hoje()}, editingId:null, regLimit:200,
+  selMode:false, sel:new Set(), status:'', adding:null,
+  mode:'local', user:null, migrated:false
 };
 const ui = ls.get('rp_ui', {tipo:'cirurgia', hospital:'Santa Casa'});
-state.form.tipo = ui.tipo || 'cirurgia';
-state.form.hospital = ui.hospital || '';
+state.form.tipo = PROC.includes(ui.tipo) ? ui.tipo : 'cirurgia';
+state.form.hospital = ui.hospital || 'Santa Casa';
 
 /* ============================ ARMAZENAMENTO ============================ */
 const store = {
@@ -359,8 +350,7 @@ const store = {
       state.mode='local';
       ls.get('rp_registros',[]).forEach(r=>state.records.set(r.id,r));
       state.settings = mergeSettings(ls.get('rp_settings',null));
-      setDot();
-      renderAll();
+      setDot(); renderAll(); migrate();
       return;
     }
     state.mode='firebase';
@@ -390,6 +380,7 @@ const store = {
         });
         state.pending = snap.metadata.hasPendingWrites; state.fromCache = snap.metadata.fromCache;
         setDot(); renderAll();
+        if (!snap.metadata.fromCache) migrate();
       }, err=>{ console.error(err); toast('Erro de acesso ao Firebase — confira as regras'); });
       const u2 = fsM.onSnapshot(fsM.doc(db,...CFG_DOC), d=>{ state.settings = mergeSettings(d.exists()?d.data():null); renderAll(); });
       this._unsub=[u1,u2];
@@ -397,18 +388,23 @@ const store = {
   },
   async save(rec){
     rec.atualizado = Date.now();
-    if (state.mode==='local'){ state.records.set(rec.id,rec); this._persist(); renderAll(); return; }
-    const {fsM,db}=this.fb; state.records.set(rec.id,rec); renderAll();
+    state.records.set(rec.id,rec);
+    if (state.mode==='local'){ this._persist(); renderAll(); return; }
+    renderAll();
+    const {fsM,db}=this.fb;
     fsM.setDoc(fsM.doc(db,COL,rec.id), clean(rec)).catch(e=>{ console.error(e); toast('Falha ao salvar na nuvem'); });
   },
   async remove(id){
-    if (state.mode==='local'){ state.records.delete(id); this._persist(); renderAll(); return; }
-    const {fsM,db}=this.fb; state.records.delete(id); renderAll();
+    state.records.delete(id);
+    if (state.mode==='local'){ this._persist(); renderAll(); return; }
+    renderAll();
+    const {fsM,db}=this.fb;
     fsM.deleteDoc(fsM.doc(db,COL,id)).catch(e=>toast('Falha ao excluir na nuvem'));
   },
   async bulk(recs){
-    const now=Date.now(); recs.forEach(r=>{ r.atualizado = r.atualizado||now; });
-    if (state.mode==='local'){ recs.forEach(r=>state.records.set(r.id,r)); this._persist(); renderAll(); return; }
+    const now=Date.now(); recs.forEach(r=>{ r.atualizado = r.atualizado||now; state.records.set(r.id,r); });
+    if (state.mode==='local'){ this._persist(); renderAll(); return; }
+    renderAll();
     const {fsM,db}=this.fb;
     for (let i=0;i<recs.length;i+=400){
       const b=fsM.writeBatch(db);
@@ -419,7 +415,8 @@ const store = {
   async saveSettings(s){
     state.settings=s;
     if (state.mode==='local'){ ls.set('rp_settings',s); renderAll(); return; }
-    const {fsM,db}=this.fb; await fsM.setDoc(fsM.doc(db,...CFG_DOC), s); renderAll();
+    renderAll();
+    const {fsM,db}=this.fb; await fsM.setDoc(fsM.doc(db,...CFG_DOC), s);
   },
   async logout(){ if(this.fb) await this.fb.authM.signOut(this.fb.auth); },
   _persist(){ ls.set('rp_registros',[...state.records.values()]); }
@@ -433,28 +430,39 @@ function setDot(){
   d.title = !state.user ? 'Desconectado' : state.pending ? 'Enviando…' : state.fromCache ? 'Offline — salvo no aparelho, sincroniza depois' : 'Sincronizado';
   $('#userLbl').textContent = state.user ? '· '+(state.pending?'enviando…':state.fromCache?'offline':'sincronizado') : '';
 }
+// Ajuste único: espumas = Santa Casa / Ambulatório SUS / SUS; Doppler recebe o convênio do local
+function migrate(){
+  if (state.migrated) return; state.migrated=true;
+  const dl=dopplerMap(); const fix=[];
+  for (const r of state.records.values()){
+    if (r.tipo==='espuma' && (r.hospital!==ESPUMA.hospital || r.local!==ESPUMA.local || r.convenio!==ESPUMA.convenio))
+      fix.push({...r, ...ESPUMA});
+    else if (r.tipo==='doppler' && !r.convenio && dl[r.hospital])
+      fix.push({...r, convenio:dl[r.hospital]});
+  }
+  if (fix.length) store.bulk(fix).then(()=>console.log('ajustados',fix.length)).catch(console.error);
+}
 
 /* ============================ DERIVADOS ============================ */
 const all = () => [...state.records.values()];
+const procs = () => all().filter(r=>PROC.includes(r.tipo));
 const sorted = arr => arr.sort((a,b)=> (b.data||'').localeCompare(a.data||'') || (b.atualizado||0)-(a.atualizado||0));
+const dopplerMap = () => Object.fromEntries(state.settings.dopplerLocais.map(d=>[d.hospital,d.convenio||'']));
 function descr(r){
   if (r.tipo==='espuma') return [r.veia, r.perna, r.concentracao].filter(Boolean).join(' · ') || 'Espuma';
   if (r.tipo==='doppler') return [r.procedimento, r.membro, (r.quantidade && r.quantidade!=='1') ? r.quantidade+'x':''].filter(Boolean).join(' · ');
-  if (r.tipo==='consulta') return [r.local, r.obs].filter(Boolean).join(' · ') || 'Consulta';
   if (r.tipo==='cirurgia') return [r.procedimento, r.funcao && r.funcao!=='Cirurgião' ? r.funcao : ''].filter(Boolean).join(' · ');
-  return r.procedimento;
+  return r.procedimento || r.obs || '';
 }
 function freq(list, key, filter){ const m=new Map(); list.forEach(r=>{ if(filter && !filter(r)) return; const v=(r[key]||'').trim(); if(v) m.set(v,(m.get(v)||0)+1); }); return [...m.entries()].sort((a,b)=>b[1]-a[1]).map(e=>e[0]); }
-function hospNames(){ const s=new Set(state.settings.hospitais.map(h=>h.nome)); all().forEach(r=>r.hospital&&s.add(r.hospital)); return [...s]; }
-function months(){ return [...new Set(all().map(r=>(r.data||'').slice(0,7)).filter(Boolean))].sort().reverse(); }
-const isFat = r => state.settings.faturarTipos.includes(r.tipo);
+function hospNames(){ const s=new Set(state.settings.hospitais.map(h=>h.nome)); procs().forEach(r=>r.hospital&&s.add(r.hospital)); return [...s]; }
+function months(){ return [...new Set(procs().map(r=>(r.data||'').slice(0,7)).filter(Boolean))].sort().reverse(); }
+const qtd = r => r.tipo==='doppler' ? (parseInt(r.quantidade)||1) : 1;
 
 /* ============================ RENDER GERAL ============================ */
 let _raf=0;
 function renderAll(){ cancelAnimationFrame(_raf); _raf=requestAnimationFrame(()=>{ renderDatalists(); renderBanner(); renderView(); }); }
-function renderView(){
-  ({lancar:renderForm, registros:renderRegistros, faturar:renderFaturar, resumo:renderResumo, ajustes:renderAjustes})[state.view]();
-}
+function renderView(){ ({lancar:renderForm, registros:renderRegistros, resumo:renderResumo, ajustes:renderAjustes})[state.view](); }
 function go(v){
   state.view=v; $$('#nav button').forEach(b=>b.classList.toggle('act',b.dataset.v===v));
   $$('.view').forEach(s=>s.classList.toggle('act',s.id==='v-'+v)); window.scrollTo(0,0); renderView();
@@ -463,28 +471,57 @@ $('#nav').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b
 function renderBanner(){
   const b=$('#banner');
   if (state.records.size===0 && (state.mode==='local' || state.user)){
-    b.innerHTML=`<div class="banner">Ainda não há registros. Se você já tem o arquivo <b>Procedimentos_2026_importar.json</b>, importe em <a href="#" id="goAj" style="color:inherit;font-weight:700">Ajustes → Importar</a>.</div>`;
+    b.innerHTML=`<div class="banner">Ainda não há registros. Importe o arquivo <b>Procedimentos_2026_importar.json</b> em <a href="#" id="goAj" style="color:inherit;font-weight:700">Ajustes → Importar</a>.</div>`;
     $('#goAj').onclick=e=>{e.preventDefault();go('ajustes');};
   } else b.innerHTML='';
 }
 function renderDatalists(){
-  const recs=all();
-  const pac=[...new Set(recs.map(r=>r.paciente).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
+  const pac=[...new Set(procs().map(r=>r.paciente).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
   $('#dl-pacientes').innerHTML=pac.map(p=>`<option value="${esc(p)}">`).join('');
-  $('#dl-conv').innerHTML=[...new Set([...state.settings.convenios,...freq(recs,'convenio')])].map(p=>`<option value="${esc(p)}">`).join('');
-  $('#dl-medicos').innerHTML=[...new Set([...state.settings.medicos,...freq(recs,'operou'),...freq(recs,'cobrar')])].map(p=>`<option value="${esc(p)}">`).join('');
 }
 
 /* ============================ FORMULÁRIO ============================ */
-$('#tipoSeg').innerHTML = Object.entries(TIPOS).map(([k,t])=>`<div class="chip" data-v="${k}">${t.nome}</div>`).join('');
-$('#tipoSeg').addEventListener('click',e=>{ const c=e.target.closest('.chip'); if(!c) return; readForm(); if(state.form.tipo!==c.dataset.v){ state.form.procedimento=''; } state.form.tipo=c.dataset.v; renderForm(); });
-$('#hospChips').addEventListener('click',e=>{ const c=e.target.closest('.chip'); if(!c) return; readForm(); state.form.hospital=c.dataset.v; state.form.local=''; renderForm(); });
-
-function chipsHTML(values, selected, multi){
+function chipsHTML(values, selected, multi, addKind){
   const sel = multi ? new Set(String(selected||'').split(' + ').map(s=>s.trim())) : null;
-  return values.map(v=>`<div class="chip ${multi ? (sel.has(v)?'on':'') : (selected===v?'on':'')}" data-v="${esc(v)}">${esc(v)}</div>`).join('');
+  return values.map(v=>`<div class="chip ${multi ? (sel.has(v)?'on':'') : (selected===v?'on':'')}" data-v="${esc(v)}">${esc(v)}</div>`).join('')
+    + (addKind ? `<div class="chip add" data-add="${addKind}">+ Novo</div>` : '');
 }
-// chips genéricos (exame, membro, perna, veia, concentração, quantidade, função)
+$('#tipoSeg').innerHTML = PROC.map(k=>`<div class="chip" data-v="${k}">${TIPOS[k].nome}</div>`).join('');
+$('#tipoSeg').addEventListener('click',e=>{
+  const c=e.target.closest('.chip'); if(!c) return; readForm();
+  const f=state.form, novo=c.dataset.v;
+  if (f.tipo!==novo){ f.procedimento=''; f.convenio=''; }
+  f.tipo=novo; state.adding=null; renderForm();
+});
+$('#hospChips').addEventListener('click',e=>{
+  const c=e.target.closest('.chip'); if(!c) return; readForm();
+  if (c.dataset.add){ state.adding='hospital'; renderForm(); return; }
+  state.form.hospital=c.dataset.v;
+  if (state.form.tipo==='doppler'){ const cv=dopplerMap()[c.dataset.v]; state.form.convenio = cv || ''; }
+  renderForm();
+});
+$('#convBox').addEventListener('click',e=>{
+  const c=e.target.closest('.chip'); if(!c) return; readForm();
+  if (c.dataset.add){ state.adding='convenio'; renderForm(); return; }
+  state.form.convenio = state.form.convenio===c.dataset.v?'':c.dataset.v; renderForm();
+});
+// “+ Novo” hospital / convênio
+function renderAddBox(kind){
+  const box=$('#addBox-'+kind);
+  if (state.adding!==kind){ box.innerHTML=''; return; }
+  box.innerHTML=`<div class="addbox"><input type="text" id="addInput" placeholder="${kind==='hospital'?'Nome do hospital':'Nome do convênio'}" autocapitalize="words"><button class="btn sm" id="addOk">Adicionar</button><button class="btn ghost sm" id="addCancel">✕</button></div>`;
+  const inp=$('#addInput'); setTimeout(()=>inp.focus(),30);
+  const ok=async ()=>{
+    const v=inp.value.replace(/\s+/g,' ').trim(); if(!v) return;
+    const s=structuredClone(state.settings);
+    if (kind==='hospital'){ if(!s.hospitais.some(h=>norm(h.nome)===norm(v))) s.hospitais.push({nome:v,locais:[]}); state.form.hospital=s.hospitais.find(h=>norm(h.nome)===norm(v)).nome; }
+    else { if(!s.convenios.some(x=>norm(x)===norm(v))) s.convenios.push(v); state.form.convenio=s.convenios.find(x=>norm(x)===norm(v)); }
+    state.adding=null; await store.saveSettings(s); toast(`${kind==='hospital'?'Hospital':'Convênio'} “${v}” adicionado`);
+  };
+  $('#addOk').onclick=ok; inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); ok(); } });
+  $('#addCancel').onclick=()=>{ state.adding=null; renderForm(); };
+}
+// chips genéricos
 $('#formCard').addEventListener('click',e=>{
   const c=e.target.closest('[data-chips] .chip'); if(!c) return;
   const box=c.parentElement, key=box.dataset.chips, multi=box.dataset.multi==='1';
@@ -492,278 +529,318 @@ $('#formCard').addEventListener('click',e=>{
   const field = key==='exame' ? 'procedimento' : key;
   if (multi){
     c.classList.toggle('on');
-    const order=[...box.children].filter(x=>x.classList.contains('on')).map(x=>x.dataset.v);
-    state.form[field]=order.join(' + ');
-  } else {
-    state.form[field] = state.form[field]===c.dataset.v ? '' : c.dataset.v;
-  }
+    state.form[field]=[...box.children].filter(x=>x.classList.contains('on')).map(x=>x.dataset.v).join(' + ');
+  } else state.form[field] = state.form[field]===c.dataset.v ? '' : c.dataset.v;
   renderForm();
 });
-$('#procChips').addEventListener('click',e=>{ const c=e.target.closest('.chip'); if(!c) return; $('#f-procedimento').value=c.dataset.v; readForm(); renderForm(); });
-$('#convChips').addEventListener('click',e=>{ const c=e.target.closest('.chip'); if(!c) return; readForm(); state.form.convenio = state.form.convenio===c.dataset.v?'':c.dataset.v; renderForm(); });
-$('#f-paciente').addEventListener('change',()=>{ // atualiza só os campos, sem redesenhar (não perde o toque no próximo botão)
+$('#f-paciente').addEventListener('change',()=>{
   readForm(); autofillPaciente(); const f=state.form;
-  $('#f-nascimento').value=f.nascimento||''; $('#f-telefone').value=f.telefone||''; $('#f-convenio').value=f.convenio||'';
-  $$('#convChips .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===f.convenio)); renderPacHint(); });
+  $('#f-nascimento').value=f.nascimento||'';
+  if (f.tipo==='cirurgia') $$('#convBox .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===f.convenio));
+  renderPacHint();
+});
 $('#f-paciente').addEventListener('input',()=>{ readForm(); renderPacHint(); });
 
 function readForm(){
   const f=state.form;
-  f.data=$('#f-data').value; f.local=$('#f-local').value; f.paciente=$('#f-paciente').value.replace(/\s+/g,' ').trimStart();
-  f.atendimento=$('#f-atendimento').value.trim(); f.nascimento=$('#f-nascimento').value; f.telefone=$('#f-telefone').value.trim();
-  if (f.tipo!=='doppler') f.procedimento=$('#f-procedimento').value.trim();
-  f.convenio=$('#f-convenio').value.trim(); f.operou=$('#f-operou').value.trim(); f.cobrar=$('#f-cobrar').value.trim();
-  f.obs=$('#f-obs').value.trim(); f.faturado=$('#f-faturado').checked; f.realizado=$('#f-realizado').checked;
+  f.data=$('#f-data').value; f.paciente=$('#f-paciente').value.replace(/\s+/g,' ').trimStart();
+  f.atendimento=$('#f-atendimento').value.trim(); f.nascimento=$('#f-nascimento').value;
+  if (f.tipo==='cirurgia') f.procedimento=$('#f-procedimento').value.trim();
+  f.obs=$('#f-obs').value.trim();
 }
 function autofillPaciente(){
   const f=state.form, n=norm(f.paciente); if(!n) return;
   const prev = sorted(all().filter(r=>norm(r.paciente)===n && r.id!==state.editingId));
   if (!prev.length) return;
-  const last=prev[0];
   if (!f.nascimento) f.nascimento = (prev.find(r=>r.nascimento)||{}).nascimento||'';
-  if (!f.telefone) f.telefone = (prev.find(r=>r.telefone)||{}).telefone||'';
-  if (!f.convenio && last.hospital===f.hospital) f.convenio = last.convenio||'';
+  if (f.tipo==='cirurgia' && !f.convenio){ const l=prev.find(r=>r.hospital===f.hospital && r.convenio); if(l) f.convenio=l.convenio; }
 }
 function renderPacHint(){
   const n=norm(state.form.paciente), el=$('#pacHint');
   if (n.length<3){ el.innerHTML=''; return; }
-  const prev = sorted(all().filter(r=>norm(r.paciente)===n && r.id!==state.editingId));
+  const prev = sorted(procs().filter(r=>norm(r.paciente)===n && r.id!==state.editingId));
   if (!prev.length){ el.innerHTML=''; return; }
   const l=prev[0];
-  el.innerHTML=`<div class="patient-hint">${prev.length} registro${prev.length>1?'s':''} anterior${prev.length>1?'es':''} · último: ${fmtD(l.data)} — ${TIPOS[l.tipo]?.nome||''} ${esc(l.hospital)}${descr(l)?' · '+esc(descr(l)):''} · <a id="verHist">ver histórico</a></div>`;
-  $('#verHist').onclick=()=>{ $('#q').value=state.form.paciente; $('#fMes').value=''; $('#fHosp').value=''; $('#fTipo').value=''; $('#fStatus').value=''; go('registros'); };
+  el.innerHTML=`<div class="patient-hint">${prev.length} registro${prev.length>1?'s':''} anterior${prev.length>1?'es':''} · último: ${fmtD(l.data)} — ${TIPOS[l.tipo].nome} ${esc(l.hospital)}${descr(l)?' · '+esc(descr(l)):''} · <a id="verHist">ver histórico</a></div>`;
+  $('#verHist').onclick=()=>{ $('#q').value=state.form.paciente; $('#fDe').value=''; $('#fAte').value=''; $('#fHosp').value=''; $('#fTipo').value=''; setStatus(''); go('registros'); };
 }
 function renderForm(){
-  const f=state.form, s=state.settings, recs=all();
+  const f=state.form, s=state.settings, recs=procs();
+  if (!PROC.includes(f.tipo)) f.tipo='cirurgia';
   $$('#tipoSeg .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===f.tipo));
-  $('#lblData').textContent = f.tipo==='aih' ? 'Data da solicitação' : 'Data';
-  const hs=hospNames();
-  $('#hospChips').innerHTML = chipsHTML(hs, f.hospital, false);
-  if (f.tipo==='cirurgia' && !f.funcao && !state.editingId) f.funcao='Cirurgião';
   const show=new Set(CAMPOS[f.tipo]);
   $$('#formCard [data-f]').forEach(el=>el.style.display = show.has(el.dataset.f) ? '' : 'none');
-  // locais do hospital
-  const h=s.hospitais.find(x=>x.nome===f.hospital);
-  const locais=[...new Set([...(h?.locais||[]), ...freq(recs,'local',r=>r.hospital===f.hospital)])];
-  const localBox=$('#f-local').closest('[data-f]');
-  if (!locais.length && !f.local) localBox.style.display='none';
-  $('#f-local').innerHTML = `<option value="">—</option>`+[...new Set([...locais, f.local].filter(Boolean))].map(l=>`<option ${l===f.local?'selected':''}>${esc(l)}</option>`).join('');
+  // hospital por tipo
+  if (f.tipo==='espuma'){ Object.assign(f, ESPUMA); $('#espumaInfo').innerHTML=`${ESPUMA.hospital} <span>· ${ESPUMA.local} · ${ESPUMA.convenio}</span>`; }
+  else f.local='';
+  let hs;
+  if (f.tipo==='doppler'){
+    const dm=dopplerMap(); hs=Object.keys(dm);
+    if (!hs.includes(f.hospital)) { f.hospital=hs[0]||''; }
+    if (dm[f.hospital]) f.convenio=dm[f.hospital];
+  } else hs=hospNames();
+  if (f.tipo==='cirurgia' && !f.funcao && !state.editingId) f.funcao='Cirurgião';
+  $('#hospChips').innerHTML = chipsHTML(hs, f.hospital, false, f.tipo==='cirurgia' ? 'hospital' : null);
+  renderAddBox('hospital');
+  // convênio
+  const fixedConv = f.tipo==='doppler' && dopplerMap()[f.hospital];
+  if (fixedConv) $('#convBox').innerHTML=`<div class="fixed">${esc(fixedConv)} <span>· definido pelo local (Ajustes → Locais de Doppler)</span></div>`;
+  else {
+    const conv=[...new Set([...freq(recs,'convenio',r=>r.hospital===f.hospital), ...s.convenios])];
+    if (f.convenio && !conv.includes(f.convenio)) conv.push(f.convenio);
+    $('#convBox').innerHTML=`<div class="chips">${chipsHTML(conv, f.convenio, false, 'convenio')}</div>`;
+  }
+  renderAddBox('convenio');
   // campos simples
   $('#f-data').value=f.data||''; $('#f-paciente').value=f.paciente||''; $('#f-atendimento').value=f.atendimento||'';
-  $('#f-nascimento').value=f.nascimento||''; $('#f-telefone').value=f.telefone||'';
-  $('#f-procedimento').value = f.tipo==='doppler' ? '' : (f.procedimento||'');
-  $('#f-convenio').value=f.convenio||''; $('#f-operou').value=f.operou||''; $('#f-cobrar').value=f.cobrar||'';
-  $('#f-obs').value=f.obs||''; $('#f-faturado').checked=!!f.faturado; $('#f-realizado').checked=!!f.realizado;
-  if (f.operou||f.cobrar) $('#terceirosBox').open=true;
-  // chips por campo
+  $('#f-nascimento').value=f.nascimento||'';
+  $('#f-procedimento').value = f.tipo==='cirurgia' ? (f.procedimento||'') : '';
+  $('#f-obs').value=f.obs||'';
   const srcs={...s, _qtd:['1','2','3','4']};
   $$('#formCard [data-chips]').forEach(box=>{
     const key=box.dataset.chips, field= key==='exame'?'procedimento':key, multi=box.dataset.multi==='1';
-    let vals=[...srcs[box.dataset.src]];
-    const cur=f[field];
+    const vals=[...srcs[box.dataset.src]]; const cur=f[field];
     if (!multi && cur && !vals.includes(cur) && (key!=='exame' || f.tipo==='doppler')) vals.push(cur);
     box.innerHTML=chipsHTML(vals, cur, multi);
   });
-  // atalhos de procedimento (mais usados para este tipo e hospital)
-  const topProc = freq(recs,'procedimento',r=>r.tipo===f.tipo && (!f.hospital || r.hospital===f.hospital)).slice(0,6);
-  const topAll = freq(recs,'procedimento',r=>r.tipo===f.tipo);
-  $('#procChips').innerHTML = chipsHTML(topProc.length?topProc:topAll.slice(0,6), f.procedimento, false);
-  $('#dl-proc').innerHTML = topAll.slice(0,150).map(p=>`<option value="${esc(p)}">`).join('');
-  const topConv = [...new Set([...freq(recs,'convenio',r=>r.hospital===f.hospital), ...s.convenios])].slice(0,6);
-  $('#convChips').innerHTML = chipsHTML(topConv, f.convenio, false);
-  // título / ações
   const editing=!!state.editingId;
   $('#formTitle').textContent = editing ? 'Editar registro' : 'Novo registro';
   $('#formEditTag').innerHTML = editing ? `<button class="btn ghost sm" data-a="cancel">Cancelar</button>` : '';
   $('#formActions').innerHTML = editing
     ? `<button class="btn danger" data-a="del">Excluir</button><button class="btn ghost" data-a="dup">Duplicar</button><button class="btn wine" data-a="save">Salvar alterações</button>`
     : `<button class="btn ghost" data-a="save">Salvar</button><button class="btn wine" data-a="next">Salvar e próximo</button>`;
-  renderPacHint();
-  renderRecentes();
+  renderPacHint(); renderRecentes();
 }
 $('#formCard').addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]'); if(!b) return;
   const a=b.dataset.a;
-  if (a==='cancel'){ resetForm(false); return; }
-  if (a==='del'){ if(confirm('Excluir este registro?')){ await store.remove(state.editingId); toast('Excluído'); resetForm(false); } return; }
-  if (a==='dup'){ readForm(); state.editingId=null; state.form={...state.form, id:'', paciente:'', atendimento:'', nascimento:'', telefone:'', obs:'', faturado:false, realizado:false}; renderForm(); $('#f-paciente').focus(); toast('Copiado — informe o paciente'); return; }
+  if (a==='cancel'){ const back=state._back; resetForm(false); if(back){ go(back); state._back=null; } return; }
+  if (a==='del'){ if(confirm('Excluir este registro?')){ await store.remove(state.editingId); toast('Excluído'); const back=state._back; resetForm(false); if(back){ go(back); state._back=null; } } return; }
+  if (a==='dup'){ readForm(); state.editingId=null; state.form={...state.form, id:'', paciente:'', atendimento:'', nascimento:'', obs:''}; renderForm(); $('#f-paciente').focus(); toast('Copiado — informe o paciente'); return; }
   readForm();
   const f=state.form;
   if (!f.paciente.trim()){ toast('Informe o paciente'); $('#f-paciente').focus(); return; }
   if (!f.data){ toast('Informe a data'); return; }
   if (!f.hospital){ toast('Escolha o hospital'); return; }
-  const rec={...EMPTY};
-  for (const k of Object.keys(EMPTY)) rec[k]=f[k]??EMPTY[k];
-  rec.paciente=rec.paciente.trim();
-  // limpa campos que não pertencem ao tipo
-  const keep=new Set(CAMPOS[f.tipo]); if(keep.has('exame')) keep.add('procedimento'); if(keep.has('terceiros')){keep.add('operou');keep.add('cobrar');}
-  for (const k of ['local','atendimento','nascimento','telefone','procedimento','funcao','convenio','veia','perna','concentracao','membro','quantidade','operou','cobrar','obs']) if(!keep.has(k)) rec[k]='';
-  if (!keep.has('faturado')) rec.faturado=false; if (!keep.has('realizado')) rec.realizado=false;
+  const orig = state.editingId ? state.records.get(state.editingId) : null;
+  const rec = {...EMPTY, ...(orig||{}), tipo:f.tipo, data:f.data, paciente:f.paciente.trim()};
+  const keep=new Set([...CAMPOS[f.tipo], 'hospital', 'convenio']); if(keep.has('exame')) keep.add('procedimento');
+  if (f.tipo==='espuma') keep.add('local');
+  for (const k of FORM_FIELDS) rec[k] = keep.has(k) ? (f[k]??'') : '';
+  if (f.tipo==='espuma') Object.assign(rec, ESPUMA);
   if (f.tipo==='doppler' && !rec.quantidade) rec.quantidade='1';
+  if (!orig) rec.faturado=false;
   rec.id = state.editingId || newId();
   await store.save(rec);
   ui.tipo=f.tipo; ui.hospital=f.hospital; ls.set('rp_ui',ui);
   if (a==='next'){ toast('Salvo ✓'); resetForm(true); $('#f-paciente').focus(); }
-  else { toast(state.editingId?'Alterado ✓':'Salvo ✓'); const wasEdit=!!state.editingId; resetForm(false); if(wasEdit && state._back){ go(state._back); state._back=null; } }
+  else { const wasEdit=!!state.editingId; toast(wasEdit?'Alterado ✓':'Salvo ✓'); const back=state._back; resetForm(false); if(wasEdit && back){ go(back); state._back=null; } }
 });
 function resetForm(keepContext){
   const f=state.form;
   const base={...EMPTY, tipo:f.tipo, data: keepContext ? f.data : hoje(), hospital:f.hospital};
-  if (keepContext){ base.local=f.local; base.convenio=f.convenio; base.funcao=f.funcao; if(f.tipo==='espuma'){ base.concentracao=f.concentracao; } if(f.tipo==='doppler'){ base.procedimento=f.procedimento; } }
-  state.form=base; state.editingId=null; $('#terceirosBox').open=false; renderForm();
+  if (keepContext){ base.convenio=f.convenio; base.funcao=f.funcao; if(f.tipo==='espuma') base.concentracao=f.concentracao; if(f.tipo==='doppler') base.procedimento=f.procedimento; }
+  state.form=base; state.editingId=null; state.adding=null; renderForm();
 }
 function editRecord(id, back){
-  const r=state.records.get(id); if(!r) return;
-  state.form={...EMPTY,...r}; state.editingId=id; state._back=back||null;
+  const r=state.records.get(id); if(!r || !PROC.includes(r.tipo)) return;
+  state.form={...EMPTY,...r}; state.editingId=id; state._back=back||null; state.adding=null;
   go('lancar');
 }
 function renderRecentes(){
-  const list = sorted(all()).filter(r=>r.data===state.form.data).slice(0,30);
+  const list = sorted(procs()).filter(r=>r.data===state.form.data).slice(0,30);
   const el=$('#recentes');
   if (!list.length || state.editingId){ el.innerHTML=''; return; }
-  el.innerHTML = `<div class="day">Lançados em ${fmtD(state.form.data)} (${list.length})</div>` + list.map(itemHTML).join('');
+  el.innerHTML = `<div class="day">Lançados em ${fmtD(state.form.data)} (${list.length})</div>` + list.map(r=>itemHTML(r)).join('');
 }
 
 /* ============================ ITEM DE LISTA ============================ */
-function statusPill(r){
-  if (r.tipo==='aih') return `<span class="st ${r.realizado?'ok':'no'}" data-tog="realizado" data-id="${r.id}">${r.realizado?'Realizada':'Pendente'}</span>`;
-  return `<span class="st ${r.faturado?'ok':'no'}" data-tog="faturado" data-id="${r.id}">${r.faturado?'Faturado':'A faturar'}</span>`;
-}
 function itemHTML(r, opts={}){
-  const t=TIPOS[r.tipo]||{nome:r.tipo,cor:'#999'};
-  return `<div class="item" data-id="${r.id}">
-    ${opts.check ? `<input type="checkbox" data-chk="${r.id}" ${state.fatSel.has(r.id)?'checked':''}>` : ''}
+  const t=TIPOS[r.tipo];
+  const st = `<span class="st ${r.faturado?'ok':'no'}">${r.faturado?'Faturado':'A faturar'}</span>`;
+  return `<div class="item ${opts.check&&state.sel.has(r.id)?'sel':''}" data-id="${r.id}">
+    ${opts.check ? `<input type="checkbox" ${state.sel.has(r.id)?'checked':''}>` : ''}
     <div class="bar" style="background:${t.cor}"></div>
     <div class="main"><div class="nm">${esc(r.paciente)}</div>
     <div class="ds"><span class="tag" style="background:${t.cor}">${t.nome}</span>${opts.date?fmtD(r.data)+' · ':''}${esc(r.hospital)}${r.convenio?' · '+esc(r.convenio):''} — ${esc(descr(r))}</div></div>
-    ${opts.check ? '' : statusPill(r)}
+    ${st}
   </div>`;
 }
-document.addEventListener('click', async e=>{
-  const tog=e.target.closest('[data-tog]');
-  if (tog){ e.stopPropagation(); const r=state.records.get(tog.dataset.id); if(!r) return; const k=tog.dataset.tog; await store.save({...r,[k]:!r[k]}); return; }
-  if (e.target.closest('[data-chk]')) return;
-  const it=e.target.closest('.item[data-id]');
-  if (it && !it.closest('#v-faturar')) editRecord(it.dataset.id, state.view!=='lancar'?state.view:null);
+document.addEventListener('click', e=>{
+  const it=e.target.closest('.item[data-id]'); if(!it) return;
+  if (state.view==='registros' && state.selMode){
+    const id=it.dataset.id; state.sel.has(id)?state.sel.delete(id):state.sel.add(id);
+    it.classList.toggle('sel',state.sel.has(id)); it.querySelector('input').checked=state.sel.has(id); updSelBar(); return;
+  }
+  editRecord(it.dataset.id, state.view!=='lancar'?state.view:null);
 });
 
 /* ============================ REGISTROS ============================ */
-function fillSelect(sel, opts, keep=true){
+function fillSelect(sel, opts){
   const cur=sel.value; sel.innerHTML=opts.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');
-  if (keep && opts.some(o=>o[0]===cur)) sel.value=cur;
+  if (opts.some(o=>o[0]===cur)) sel.value=cur;
 }
-['#q','#fMes','#fHosp','#fTipo','#fStatus'].forEach(s=>$(s).addEventListener(s==='#q'?'input':'change',()=>{ state.regLimit=200; renderRegistros(); }));
+function setStatus(v){ state.status=v; $$('#statusSeg .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===v)); }
+$('#statusSeg').addEventListener('click',e=>{ const c=e.target.closest('.chip'); if(!c) return; setStatus(c.dataset.v); state.regLimit=200; renderRegistros(); });
+['#q','#fDe','#fAte','#fHosp','#fTipo'].forEach(s=>$(s).addEventListener(s==='#q'?'input':'change',()=>{ state.regLimit=200; renderRegistros(); }));
 function filtered(){
-  const q=norm($('#q').value), m=$('#fMes').value, h=$('#fHosp').value, t=$('#fTipo').value, st=$('#fStatus').value;
-  return sorted(all().filter(r=>{
-    if (m && !(r.data||'').startsWith(m)) return false;
+  const q=norm($('#q').value), de=$('#fDe').value, ate=$('#fAte').value, h=$('#fHosp').value, t=$('#fTipo').value, st=state.status;
+  return sorted(procs().filter(r=>{
+    const m=(r.data||'').slice(0,7);
+    if (de && m<de) return false;
+    if (ate && m>ate) return false;
     if (h && r.hospital!==h) return false;
     if (t && r.tipo!==t) return false;
-    if (st==='no' && (r.faturado || r.tipo==='aih')) return false;
+    if (st==='no' && r.faturado) return false;
     if (st==='ok' && !r.faturado) return false;
-    if (st==='aihp' && !(r.tipo==='aih' && !r.realizado)) return false;
-    if (q){ const hay=norm([r.paciente,r.procedimento,r.atendimento,r.obs,r.convenio,r.veia,r.local,r.operou,r.cobrar].join(' ')); if(!q.split(/\s+/).every(w=>hay.includes(w))) return false; }
+    if (q){ const hay=norm([r.paciente,r.procedimento,r.atendimento,r.obs,r.convenio,r.veia].join(' ')); if(!q.split(/\s+/).every(w=>hay.includes(w))) return false; }
     return true;
   }));
 }
 function renderRegistros(){
   const ms=months();
-  fillSelect($('#fMes'), [['','Todos os meses'], ...ms.map(m=>[m,fmtMes(m)])]);
-  fillSelect($('#fHosp'), [['','Todos os hospitais'], ...hospNames().map(h=>[h,h])]);
-  fillSelect($('#fTipo'), [['','Todos os tipos'], ...Object.entries(TIPOS).map(([k,t])=>[k,t.nome])]);
+  fillSelect($('#fDe'), [['','Início'], ...[...ms].reverse().map(m=>[m,fmtMes(m)])]);
+  fillSelect($('#fAte'), [['','Hoje'], ...ms.map(m=>[m,fmtMes(m)])]);
+  fillSelect($('#fHosp'), [['','Todos'], ...hospNames().map(h=>[h,h])]);
+  fillSelect($('#fTipo'), [['','Todos'], ...PROC.map(k=>[k,TIPOS[k].plural])]);
   const list=filtered();
-  $('#regCount').textContent = `${list.length} registro${list.length===1?'':'s'}`;
-  if (!list.length){ $('#regList').innerHTML='<div class="empty">Nenhum registro com esses filtros.</div>'; return; }
+  const nFat=list.filter(r=>r.faturado).length;
+  $('#regCount').textContent = `${list.length} registro${list.length===1?'':'s'} · ${nFat} faturado${nFat===1?'':'s'} · ${list.length-nFat} a faturar`;
+  $('#btnSelect').classList.toggle('on',state.selMode); $('#btnSelect').textContent = state.selMode ? 'Concluir' : 'Selecionar';
+  if (!list.length){ $('#regList').innerHTML='<div class="empty">Nenhum registro com esses filtros.</div>'; updSelBar(); return; }
   let html='', last='';
   for (const r of list.slice(0,state.regLimit)){
     if (r.data!==last){ last=r.data; const d=new Date(r.data+'T12:00'); html+=`<div class="day">${isNaN(d)?'Sem data':DIAS[d.getDay()]+', '+fmtD(r.data)}</div>`; }
-    html+=itemHTML(r);
+    html+=itemHTML(r,{check:state.selMode});
   }
   if (list.length>state.regLimit) html+=`<div class="actions"><button class="btn ghost" id="more">Mostrar mais (${list.length-state.regLimit})</button></div>`;
   $('#regList').innerHTML=html;
   const mb=$('#more'); if(mb) mb.onclick=()=>{ state.regLimit+=300; renderRegistros(); };
+  updSelBar();
 }
-$('#btnCsv').onclick=()=>exportCSV(filtered(),'procedimentos_filtrados');
+function updSelBar(){
+  const n=state.sel.size; $('#selBar').style.display = state.selMode ? 'flex' : 'none';
+  $('#selCount').textContent = n ? `${n} selecionado${n>1?'s':''}` : 'Toque para selecionar';
+  $('#btnMarkOk').disabled = $('#btnMarkNo').disabled = !n;
+}
+$('#btnSelect').onclick=()=>{ state.selMode=!state.selMode; state.sel.clear(); renderRegistros(); };
+$('#btnSelAll').onclick=()=>{ const l=filtered(); const allOn=l.every(r=>state.sel.has(r.id)); l.forEach(r=>allOn?state.sel.delete(r.id):state.sel.add(r.id)); if(!allOn) state.regLimit=Math.max(state.regLimit,l.length); renderRegistros(); };
+async function markSel(val){
+  const recs=[...state.sel].map(id=>state.records.get(id)).filter(r=>r && r.faturado!==val).map(r=>({...r,faturado:val,atualizado:Date.now()}));
+  if (!recs.length){ toast('Nada para alterar'); return; }
+  if (!confirm(`Marcar ${recs.length} registro(s) como ${val?'FATURADO':'A FATURAR'}?`)) return;
+  await store.bulk(recs); state.sel.clear(); toast(`${recs.length} marcado(s) como ${val?'faturado':'a faturar'}`); renderRegistros();
+}
+$('#btnMarkOk').onclick=()=>markSel(true);
+$('#btnMarkNo').onclick=()=>markSel(false);
 
-/* ============================ FATURAR ============================ */
-$('#fatHosp').addEventListener('change',()=>{ state.fatSel.clear(); renderFaturar(); });
-$('#fatMes').addEventListener('change',()=>{ state.fatSel.clear(); renderFaturar(); });
-function fatList(){
-  const h=$('#fatHosp').value, m=$('#fatMes').value;
-  return sorted(all().filter(r=>isFat(r) && !r.faturado && (!h||r.hospital===h) && (!m||(r.data||'').startsWith(m)))).reverse();
+/* ============================ RELATÓRIOS ============================ */
+function periodoLabel(list){
+  let ms=[...new Set(list.map(r=>(r.data||'').slice(0,7)).filter(Boolean))].sort();
+  const de=$('#fDe').value, ate=$('#fAte').value;
+  if (de || ate){ const all=months().slice().sort(); ms = all.filter(m=>(!de||m>=de)&&(!ate||m<=ate)); }
+  if (!ms.length) return '';
+  const byYear={}; ms.forEach(m=>(byYear[m.slice(0,4)] ||= []).push(MESES[+m.slice(5,7)-1]));
+  return Object.entries(byYear).map(([y,arr])=> (arr.length>6 ? `${arr[0]} a ${arr[arr.length-1]}` : arr.join('/'))+' '+y).join(' e ');
 }
-function renderFaturar(){
-  const pend=all().filter(r=>isFat(r)&&!r.faturado);
-  const hs=hospNames().filter(h=>pend.some(r=>r.hospital===h));
-  fillSelect($('#fatHosp'), [['','Todos os hospitais'], ...hs.map(h=>[h, `${h} (${pend.filter(r=>r.hospital===h).length})`])]);
-  const ms=[...new Set(pend.map(r=>(r.data||'').slice(0,7)))].sort().reverse();
-  fillSelect($('#fatMes'), [['','Todo o período'], ...ms.map(m=>[m,fmtMes(m)])]);
-  const list=fatList();
-  if (!list.length){ $('#fatList').innerHTML='<div class="empty">Nada pendente de faturamento aqui. 🎉</div>'; $('#fatBar').style.display='none'; return; }
-  const groups=new Map();
-  list.forEach(r=>{ const k=r.hospital+'|'+r.tipo; if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(r); });
-  let html='';
-  for (const [k,rs] of groups){
-    const [h,t]=k.split('|'); const allOn=rs.every(r=>state.fatSel.has(r.id));
-    html+=`<div class="grp"><h3>${esc(h)} · ${TIPOS[t]?.nome||t} <span style="color:var(--mut);font-weight:500">(${rs.length})</span></h3><button class="btn ghost sm" data-grp="${esc(k)}">${allOn?'Desmarcar':'Marcar'} todos</button></div>`;
-    html+=rs.map(r=>itemHTML(r,{check:true,date:true})).join('');
-  }
-  $('#fatList').innerHTML=html;
-  updFatBar();
+function relInfo(list){
+  const t=$('#fTipo').value;
+  const tipos = t ? [t] : ORDEM_TITULO.filter(k=>list.some(r=>r.tipo===k));
+  const h=$('#fHosp').value, st=state.status;
+  let titulo = `Relatório ${tipos.map(k=>TIPOS[k].plural).join('/')} ${periodoLabel(list)}`.trim();
+  const extras=[h, st==='no'?'A faturar':st==='ok'?'Faturados':''].filter(Boolean);
+  const tituloCompleto = titulo + (extras.length ? ' - '+extras.join(' - ') : '');
+  const arquivo = tituloCompleto.replace(/\//g,'-').replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim();
+  return {titulo, extras, tituloCompleto, arquivo, tipos};
 }
-function updFatBar(){ const n=state.fatSel.size; $('#fatBar').style.display=n?'flex':'none'; $('#fatSel').textContent=`${n} selecionado${n>1?'s':''}`; }
-$('#fatList').addEventListener('click',e=>{
-  const g=e.target.closest('[data-grp]');
-  if (g){ const rs=fatList().filter(r=>r.hospital+'|'+r.tipo===g.dataset.grp); const allOn=rs.every(r=>state.fatSel.has(r.id)); rs.forEach(r=>allOn?state.fatSel.delete(r.id):state.fatSel.add(r.id)); renderFaturar(); return; }
-  const it=e.target.closest('.item'); if(!it) return;
-  const id=it.dataset.id; if (e.target.matches('input[type=checkbox]')){ e.target.checked?state.fatSel.add(id):state.fatSel.delete(id); }
-  else { state.fatSel.has(id)?state.fatSel.delete(id):state.fatSel.add(id); it.querySelector('input').checked=state.fatSel.has(id); }
-  renderFaturarButtons(); updFatBar();
-});
-function renderFaturarButtons(){ $$('#fatList [data-grp]').forEach(b=>{ const rs=fatList().filter(r=>r.hospital+'|'+r.tipo===b.dataset.grp); b.textContent=(rs.every(r=>state.fatSel.has(r.id))?'Desmarcar':'Marcar')+' todos'; }); }
-$('#btnFat').onclick=async ()=>{
-  const ids=[...state.fatSel]; if(!ids.length) return;
-  if (!confirm(`Marcar ${ids.length} registro(s) como faturado(s)?`)) return;
-  const recs=ids.map(id=>state.records.get(id)).filter(Boolean).map(r=>({...r,faturado:true,atualizado:Date.now()}));
-  await store.bulk(recs); state.fatSel.clear(); toast(`${recs.length} marcado(s) como faturado(s)`); renderFaturar();
+const COLS_CSV=[['data','Data'],['tipo','Tipo'],['hospital','Hospital'],['local','Local'],['paciente','Paciente'],['nascimento','Nascimento'],['atendimento','Nº Atendimento'],['procedimento','Procedimento/Exame'],['funcao','Função'],['convenio','Convênio'],['veia','Veia'],['perna','Perna'],['concentracao','Concentração'],['membro','Membro'],['quantidade','Quantidade'],['obs','Observação'],['faturado','Faturado']];
+function toCSV(list){
+  const cell=(r,k)=>{ let v=r[k]; if(k==='data'||k==='nascimento') v=fmtD(v); else if(k==='tipo') v=TIPOS[v]?.nome||v; else if(k==='faturado') v=v?'Sim':'Não'; v=String(v??''); return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
+  return '﻿'+COLS_CSV.map(c=>c[1]).join(';')+'\n'+list.map(r=>COLS_CSV.map(c=>cell(r,c[0])).join(';')).join('\n');
+}
+function download(name, content, type){
+  const blob = content instanceof Blob ? content : new Blob([content],{type});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);
+}
+$('#btnRelCsv').onclick=()=>{
+  const list=filtered().reverse(); if(!list.length){ toast('Nenhum registro com esses filtros'); return; }
+  const info=relInfo(list); download(info.arquivo+'.csv', toCSV(list), 'text/csv;charset=utf-8'); toast('CSV gerado');
+};
+function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=()=>rej(new Error('Falha ao carregar '+src)); document.head.appendChild(s); }); }
+async function ensurePdfLibs(){ if (window.jspdf?.jsPDF?.API?.autoTable) return; for (const src of PDF_LIBS) await loadScript(src); }
+$('#btnRelPdf').onclick=async ()=>{
+  const list=filtered().reverse(); if(!list.length){ toast('Nenhum registro com esses filtros'); return; }
+  try { toast('Gerando PDF…'); await ensurePdfLibs(); }
+  catch(e){ console.error(e); alert('Não consegui carregar o gerador de PDF. Verifique a internet.'); return; }
+  const info=relInfo(list);
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'landscape', unit:'mm', format:'a4'});
+  const W=doc.internal.pageSize.getWidth();
+  const NAVY=[27,41,66], WINE=[122,32,54];
+  // cabeçalho
+  doc.setFillColor(...NAVY); doc.rect(0,0,W,24,'F');
+  doc.setTextColor(255); doc.setFont('helvetica','bold'); doc.setFontSize(16); doc.text(info.titulo, 12, 11);
+  doc.setFont('helvetica','normal'); doc.setFontSize(9.5);
+  doc.text([info.extras.join(' · '), MEDICO].filter(Boolean).join('   |   '), 12, 18);
+  doc.text('Gerado em '+fmtD(hoje()), W-12, 18, {align:'right'});
+  // resumo
+  const nFat=list.filter(r=>r.faturado).length;
+  const partes = info.tipos.map(k=>{ const rs=list.filter(r=>r.tipo===k); const n=rs.length, ex=rs.reduce((s,r)=>s+qtd(r),0); return `${TIPOS[k].plural}: ${n}${k==='doppler'&&ex!==n?` (${ex} exames)`:''}`; });
+  doc.setTextColor(...NAVY); doc.setFont('helvetica','bold'); doc.setFontSize(10.5);
+  doc.text(`Total: ${list.length}   ·   ${partes.join('   ·   ')}   ·   Faturados: ${nFat}   ·   A faturar: ${list.length-nFat}`, 12, 32);
+  // tabela
+  const multi = info.tipos.length>1;
+  const head=['Data','Paciente','Nº Atend.','Hospital','Convênio', ...(multi?['Tipo']:[]), 'Procedimento / Detalhes','Status'];
+  const det = r => r.tipo==='espuma' ? [r.veia, r.perna, r.concentracao].filter(Boolean).join(' · ')
+                 : r.tipo==='doppler' ? [r.procedimento, r.membro, qtd(r)>1?qtd(r)+' exames':''].filter(Boolean).join(' · ')
+                 : [r.procedimento, r.funcao&&r.funcao!=='Cirurgião'?'('+r.funcao+')':''].filter(Boolean).join(' ');
+  const body=list.map(r=>[fmtD(r.data), r.paciente, r.atendimento||'', r.hospital, r.convenio||'', ...(multi?[TIPOS[r.tipo].nome]:[]), det(r)+(r.obs?`  — ${r.obs}`:''), r.faturado?'Faturado':'A faturar']);
+  const stIdx=head.length-1;
+  doc.autoTable({
+    head:[head], body, startY:36, margin:{left:12,right:12,bottom:14},
+    styles:{font:'helvetica', fontSize:8.5, cellPadding:1.8, overflow:'linebreak', lineColor:[227,230,236], lineWidth:0.1},
+    headStyles:{fillColor:NAVY, textColor:255, fontStyle:'bold'},
+    alternateRowStyles:{fillColor:[246,247,251]},
+    columnStyles:{0:{cellWidth:20},1:{cellWidth:58},2:{cellWidth:20},3:{cellWidth:24},4:{cellWidth:22},[stIdx]:{cellWidth:19,fontStyle:'bold'}},
+    didParseCell:d=>{ if(d.section==='body' && d.column.index===stIdx) d.cell.styles.textColor = d.cell.raw==='Faturado' ? [47,125,79] : [180,83,9]; },
+    didDrawPage:d=>{ const H=doc.internal.pageSize.getHeight(); doc.setFontSize(8); doc.setTextColor(120); doc.setFont('helvetica','normal');
+      doc.text(info.tituloCompleto, 12, H-6); doc.text('Página '+doc.internal.getNumberOfPages(), W-12, H-6, {align:'right'}); }
+  });
+  const blob=doc.output('blob');
+  download(info.arquivo+'.pdf', blob, 'application/pdf'); toast('PDF gerado');
 };
 
 /* ============================ RESUMO ============================ */
 $('#resAno').addEventListener('change',renderResumo); $('#resHosp').addEventListener('change',renderResumo);
 function renderResumo(){
-  const anos=[...new Set(all().map(r=>(r.data||'').slice(0,4)).filter(Boolean))].sort().reverse();
+  const anos=[...new Set(procs().map(r=>(r.data||'').slice(0,4)).filter(Boolean))].sort().reverse();
   if (!anos.length) anos.push(hoje().slice(0,4));
   fillSelect($('#resAno'), anos.map(a=>[a,a]));
   fillSelect($('#resHosp'), [['','Todos os hospitais'], ...hospNames().map(h=>[h,h])]);
   const ano=$('#resAno').value, hsel=$('#resHosp').value;
-  const recs=all().filter(r=>(r.data||'').startsWith(ano) && (!hsel||r.hospital===hsel));
-  const tipos=Object.keys(TIPOS);
-  const count=(arr,t)=>arr.filter(r=>r.tipo===t).reduce((s,r)=> s + (r.tipo==='doppler' ? (parseInt(r.quantidade)||1) : 1), 0);
-  const pend=recs.filter(r=>isFat(r)&&!r.faturado).length;
-  const aihP=recs.filter(r=>r.tipo==='aih'&&!r.realizado);
+  const recs=procs().filter(r=>(r.data||'').startsWith(ano) && (!hsel||r.hospital===hsel));
+  const count=(arr,t)=>arr.filter(r=>r.tipo===t).reduce((s,r)=>s+qtd(r),0);
+  const pend=recs.filter(r=>!r.faturado).length;
   let html=`<div class="kpis">
     <div class="kpi"><b>${count(recs,'cirurgia')}</b><span>cirurgias</span></div>
     <div class="kpi"><b>${count(recs,'espuma')}</b><span>espumas</span></div>
     <div class="kpi"><b>${count(recs,'doppler')}</b><span>exames Doppler</span></div>
-    <div class="kpi"><b>${count(recs,'consulta')}</b><span>consultas</span></div>
+    <div class="kpi"><b style="color:var(--ok)">${recs.length-pend}</b><span>faturados</span></div>
     <div class="kpi"><b style="color:var(--warn)">${pend}</b><span>a faturar</span></div>
-    <div class="kpi"><b style="color:var(--c-aih)">${aihP.length}</b><span>AIHs pendentes</span></div>
   </div>`;
-  // por mês
-  html+=`<div class="card"><h2>Por mês</h2><div class="scroll"><table class="sum"><tr><th>Mês</th>${tipos.map(t=>`<th>${TIPOS[t].nome}</th>`).join('')}<th>A faturar</th></tr>`;
+  const head=`${PROC.map(t=>`<th>${TIPOS[t].plural}</th>`).join('')}<th>A faturar</th>`;
+  html+=`<div class="card"><h2>Por mês</h2><div class="scroll"><table class="sum"><tr><th>Mês</th>${head}</tr>`;
   for (let m=1;m<=12;m++){
     const k=ano+'-'+String(m).padStart(2,'0'); const rs=recs.filter(r=>r.data.startsWith(k)); if(!rs.length) continue;
-    html+=`<tr><td>${MESES[m-1]}</td>${tipos.map(t=>`<td>${count(rs,t)||''}</td>`).join('')}<td>${rs.filter(r=>isFat(r)&&!r.faturado).length||''}</td></tr>`;
+    html+=`<tr><td>${MESES[m-1]}</td>${PROC.map(t=>`<td>${count(rs,t)||''}</td>`).join('')}<td>${rs.filter(r=>!r.faturado).length||''}</td></tr>`;
   }
-  html+=`<tr class="tot"><td>Total</td>${tipos.map(t=>`<td>${count(recs,t)}</td>`).join('')}<td>${pend}</td></tr></table></div><div class="hint">Doppler conta a quantidade de exames (ex.: bilateral = 2).</div></div>`;
-  // por hospital
+  html+=`<tr class="tot"><td>Total</td>${PROC.map(t=>`<td>${count(recs,t)}</td>`).join('')}<td>${pend}</td></tr></table></div><div class="hint">Doppler conta a quantidade de exames (ex.: bilateral = 2).</div></div>`;
   if (!hsel){
-    html+=`<div class="card"><h2>Por hospital</h2><div class="scroll"><table class="sum"><tr><th>Hospital</th>${tipos.map(t=>`<th>${TIPOS[t].nome}</th>`).join('')}<th>A faturar</th></tr>`;
+    html+=`<div class="card"><h2>Por hospital</h2><div class="scroll"><table class="sum"><tr><th>Hospital</th>${head}</tr>`;
     for (const h of hospNames()){ const rs=recs.filter(r=>r.hospital===h); if(!rs.length) continue;
-      html+=`<tr><td>${esc(h)}</td>${tipos.map(t=>`<td>${count(rs,t)||''}</td>`).join('')}<td>${rs.filter(r=>isFat(r)&&!r.faturado).length||''}</td></tr>`; }
+      html+=`<tr><td>${esc(h)}</td>${PROC.map(t=>`<td>${count(rs,t)||''}</td>`).join('')}<td>${rs.filter(r=>!r.faturado).length||''}</td></tr>`; }
     html+=`</table></div></div>`;
   }
-  // por convênio (cirurgias)
   const convs=freq(recs,'convenio',r=>r.tipo==='cirurgia');
   if (convs.length){
     html+=`<div class="card"><h2>Cirurgias por convênio</h2><table class="sum"><tr><th>Convênio</th><th>Cirurgião</th><th>Auxiliar</th><th>Total</th></tr>`;
@@ -771,36 +848,32 @@ function renderResumo(){
       html+=`<tr><td>${esc(c)}</td><td>${cir||''}</td><td>${(rs.length-cir)||''}</td><td>${rs.length}</td></tr>`; }
     html+=`</table></div>`;
   }
-  if (aihP.length){
-    html+=`<div class="card"><h2>AIHs pendentes (${aihP.length})</h2>`+sorted(aihP).reverse().map(r=>itemHTML(r,{date:true})).join('')+`</div>`;
-  }
   $('#resBody').innerHTML=html;
 }
 
 /* ============================ AJUSTES ============================ */
-const LISTS=['convenios','funcoes','membros','veias','concentracoes','exames','medicos'];
+const LISTS=['convenios','funcoes','membros','veias','concentracoes','exames'];
 function renderAjustes(){
   const s=state.settings;
-  $('#s-hospitais').value=s.hospitais.map(h=>h.nome+(h.locais.length?': '+h.locais.join(', '):'')).join('\n');
+  $('#s-hospitais').value=s.hospitais.map(h=>h.nome).join('\n');
+  $('#s-doppler').value=s.dopplerLocais.map(d=>d.hospital+(d.convenio?': '+d.convenio:'')).join('\n');
   LISTS.forEach(k=>$('#s-'+k).value=s[k].join('\n'));
-  $('#s-fattipos').innerHTML=Object.entries(TIPOS).map(([k,t])=>`<div class="chip ${s.faturarTipos.includes(k)?'on':''}" data-v="${k}">${t.nome}</div>`).join('');
   const c=$('#contaCard');
   if (state.mode==='local'){
-    c.innerHTML=`<h2>Conta</h2><div class="banner" style="margin:0">Modo local: os registros ficam salvos <b>só neste navegador</b>. Para sincronizar entre iPhone, iPad e Mac, preencha <span class="mono">FIREBASE_CONFIG</span> no início do arquivo (instruções no README).</div>`;
+    c.innerHTML=`<h2>Conta</h2><div class="banner" style="margin:0">Modo local: os registros ficam salvos <b>só neste navegador</b>.</div>`;
   } else {
     c.innerHTML=`<h2>Conta</h2><div>${esc(state.user?.email||'')} <span class="hint">· ${state.pending?'enviando alterações…':state.fromCache?'offline — sincroniza quando voltar a conexão':'sincronizado'}</span></div><div class="actions"><button class="btn ghost" id="btnLogout">Sair</button></div>`;
     $('#btnLogout').onclick=()=>store.logout();
   }
-  const recs=all(); const ms=months();
-  $('#dataInfo').textContent = recs.length ? `${recs.length} registros · de ${fmtMes(ms[ms.length-1])} a ${fmtMes(ms[0])}` : 'Nenhum registro ainda.';
+  const recs=procs(); const ms=months();
+  $('#dataInfo').textContent = recs.length ? `${recs.length} procedimentos · de ${fmtMes(ms[ms.length-1])} a ${fmtMes(ms[0])}` : 'Nenhum registro ainda.';
 }
-$('#s-fattipos').addEventListener('click',e=>{ const c=e.target.closest('.chip'); if(c) c.classList.toggle('on'); });
 $('#btnSaveSettings').onclick=async ()=>{
   const lines=id=>$(id).value.split('\n').map(x=>x.trim()).filter(Boolean);
-  const s={...state.settings};
-  s.hospitais=lines('#s-hospitais').map(l=>{ const [n,...rest]=l.split(':'); return {nome:n.trim(), locais:rest.join(':').split(',').map(x=>x.trim()).filter(Boolean)}; });
+  const s=structuredClone(state.settings);
+  s.hospitais=lines('#s-hospitais').map(n=>({nome:n.split(':')[0].trim(), locais:[]}));
+  s.dopplerLocais=lines('#s-doppler').map(l=>{ const [h,...c]=l.split(':'); return {hospital:h.trim(), convenio:c.join(':').trim()}; });
   LISTS.forEach(k=>s[k]=lines('#s-'+k));
-  s.faturarTipos=$$('#s-fattipos .chip.on').map(c=>c.dataset.v);
   await store.saveSettings(s); toast('Listas salvas');
 };
 $('#btnImport').onclick=()=>$('#fileImport').click();
@@ -812,23 +885,13 @@ $('#fileImport').onchange=async e=>{
     const novos=arr.filter(r=>r && r.id && r.tipo && !state.records.has(r.id)).map(r=>({...EMPTY,...r}));
     if (!novos.length){ toast('Nada novo para importar'); return; }
     if (!confirm(`Importar ${novos.length} registro(s)? (${arr.length-novos.length} já existiam e serão ignorados)`)) return;
-    toast('Importando…'); await store.bulk(novos); toast(`${novos.length} registros importados ✓`); renderAll();
+    toast('Importando…'); await store.bulk(novos); state.migrated=false; migrate(); toast(`${novos.length} registros importados ✓`);
   }catch(err){ console.error(err); alert('Não consegui ler o arquivo: '+err.message); }
 };
-function download(name, content, type){
-  const blob=new Blob([content],{type}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
-}
-$('#btnBackup').onclick=()=>download(`procedimentos_backup_${hoje()}.json`, JSON.stringify({app:'registro-procedimentos',versao:1,exportado:new Date().toISOString(),registros:sorted(all())},null,1),'application/json');
-$('#btnCsvAll').onclick=()=>exportCSV(sorted(all()),'procedimentos_todos');
-function exportCSV(list,name){
-  const cols=[['data','Data'],['tipo','Tipo'],['hospital','Hospital'],['local','Local'],['paciente','Paciente'],['nascimento','Nascimento'],['atendimento','Nº Atendimento'],['telefone','Telefone'],['procedimento','Procedimento/Exame'],['funcao','Função'],['convenio','Convênio'],['veia','Veia'],['perna','Perna'],['concentracao','Concentração'],['membro','Membro'],['quantidade','Quantidade'],['operou','Quem operou'],['cobrar','Quem cobrar'],['obs','Observação'],['faturado','Faturado'],['realizado','AIH realizada']];
-  const cell=(r,k)=>{ let v=r[k]; if(k==='data'||k==='nascimento') v=fmtD(v); else if(k==='tipo') v=TIPOS[v]?.nome||v; else if(k==='faturado'||k==='realizado') v = (k==='realizado'&&r.tipo!=='aih') ? '' : (v?'Sim':'Não'); v=String(v??''); return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
-  const csv='﻿'+cols.map(c=>c[1]).join(';')+'\n'+list.map(r=>cols.map(c=>cell(r,c[0])).join(';')).join('\n');
-  download(`${name}_${hoje()}.csv`, csv, 'text/csv;charset=utf-8');
-}
+$('#btnBackup').onclick=()=>download(`procedimentos_backup_${hoje()}.json`, JSON.stringify({app:'registro-procedimentos',versao:2,exportado:new Date().toISOString(),registros:sorted(all())},null,1),'application/json');
 
 /* ============================ INÍCIO ============================ */
-store.init().catch(err=>{ console.error(err); document.getElementById('banner').innerHTML='<div class="banner">Não foi possível conectar ao Firebase. Verifique a internet e a configuração.</div>'; });
+store.init().catch(err=>{ console.error(err); $('#banner').innerHTML='<div class="banner">Não foi possível conectar ao Firebase. Verifique a internet e a configuração.</div>'; });
 </script>
 </body>
 </html>
