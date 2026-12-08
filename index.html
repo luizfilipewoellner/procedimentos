@@ -9,6 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Procedimentos">
 <meta name="theme-color" content="#1b2942">
 <title>Registro de Procedimentos</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%231b2942%22/%3E%20%3Crect%20x%3D%22118%22%20y%3D%2292%22%20width%3D%22276%22%20height%3D%22350%22%20rx%3D%2230%22%20fill%3D%22%237a2036%22/%3E%20%3Crect%20x%3D%22144%22%20y%3D%22130%22%20width%3D%22224%22%20height%3D%22286%22%20rx%3D%2214%22%20fill%3D%22%23ffffff%22/%3E%20%3Crect%20x%3D%22190%22%20y%3D%2270%22%20width%3D%22132%22%20height%3D%2276%22%20rx%3D%2220%22%20fill%3D%22%23d4d9e3%22/%3E%20%3Crect%20x%3D%22176%22%20y%3D%22112%22%20width%3D%22160%22%20height%3D%2240%22%20rx%3D%2214%22%20fill%3D%22%23b9c0ce%22/%3E%20%3Ccircle%20cx%3D%22256%22%20cy%3D%2296%22%20r%3D%2211%22%20fill%3D%22%237a2036%22/%3E%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%232f9e5f%22%20stroke-width%3D%2216%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%20%20%3Cpath%20d%3D%22M172%20208%20l17%2017%20l31%20-34%22/%3E%20%20%3Cpath%20d%3D%22M172%20282%20l17%2017%20l31%20-34%22/%3E%20%20%3Cpath%20d%3D%22M172%20356%20l17%2017%20l31%20-34%22/%3E%20%3C/g%3E%20%3Cg%20fill%3D%22%23c9ced9%22%3E%20%20%3Crect%20x%3D%22240%22%20y%3D%22203%22%20width%3D%22100%22%20height%3D%2216%22%20rx%3D%228%22/%3E%20%20%3Crect%20x%3D%22240%22%20y%3D%22277%22%20width%3D%22100%22%20height%3D%2216%22%20rx%3D%228%22/%3E%20%20%3Crect%20x%3D%22240%22%20y%3D%22351%22%20width%3D%2276%22%20height%3D%2216%22%20rx%3D%228%22/%3E%20%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 :root{
   --navy:#1b2942;--wine:#7a2036;--bg:#f3f4f7;--card:#fff;--line:#e3e6ec;--txt:#1f2430;--mut:#6b7280;
@@ -365,7 +367,7 @@ const store = {
     $('#lg-btn').onclick = async ()=>{
       $('#lg-err').textContent='';
       try { await authM.signInWithEmailAndPassword(auth, $('#lg-email').value.trim(), $('#lg-pass').value); }
-      catch(e){ $('#lg-err').textContent='E-mail ou senha incorretos.'; }
+      catch(e){ console.error(e); $('#lg-err').textContent = /invalid-credential|wrong-password|user-not-found|invalid-email/.test(e.code) ? 'E-mail ou senha incorretos.' : 'Erro: '+(e.code||e.message); }
     };
     $('#lg-pass').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#lg-btn').click(); });
     authM.onAuthStateChanged(auth, user=>{
@@ -381,7 +383,7 @@ const store = {
         state.pending = snap.metadata.hasPendingWrites; state.fromCache = snap.metadata.fromCache;
         setDot(); renderAll();
         if (!snap.metadata.fromCache) migrate();
-      }, err=>{ console.error(err); toast('Erro de acesso ao Firebase — confira as regras'); });
+      }, err=>{ console.error(err); state.fbError=`<div class="banner"><b>Erro do Firebase:</b> ${esc(err.code||err.message)}${err.code==='permission-denied'?' — as regras do Firestore não liberam o seu usuário (confira o UID nas regras).':''}</div>`; renderAll(); });
       const u2 = fsM.onSnapshot(fsM.doc(db,...CFG_DOC), d=>{ state.settings = mergeSettings(d.exists()?d.data():null); renderAll(); });
       this._unsub=[u1,u2];
     });
@@ -470,6 +472,7 @@ function go(v){
 $('#nav').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) go(b.dataset.v); });
 function renderBanner(){
   const b=$('#banner');
+  if (state.fbError){ b.innerHTML=state.fbError; return; }
   if (state.records.size===0 && (state.mode==='local' || state.user)){
     b.innerHTML=`<div class="banner">Ainda não há registros. Importe o arquivo <b>Procedimentos_2026_importar.json</b> em <a href="#" id="goAj" style="color:inherit;font-weight:700">Ajustes → Importar</a>.</div>`;
     $('#goAj').onclick=e=>{e.preventDefault();go('ajustes');};
@@ -891,7 +894,8 @@ $('#fileImport').onchange=async e=>{
 $('#btnBackup').onclick=()=>download(`procedimentos_backup_${hoje()}.json`, JSON.stringify({app:'registro-procedimentos',versao:2,exportado:new Date().toISOString(),registros:sorted(all())},null,1),'application/json');
 
 /* ============================ INÍCIO ============================ */
-store.init().catch(err=>{ console.error(err); $('#banner').innerHTML='<div class="banner">Não foi possível conectar ao Firebase. Verifique a internet e a configuração.</div>'; });
+if (location.protocol==='file:' && FIREBASE_CONFIG.apiKey) $('#banner').innerHTML='<div class="banner">O login do Firebase não funciona com o arquivo aberto direto do computador. Abra pelo link do GitHub Pages.</div>';
+store.init().catch(err=>{ console.error(err); $('#banner').innerHTML=`<div class="banner">Não foi possível conectar ao Firebase: ${esc(err.code||err.message)}</div>`; });
 </script>
 </body>
 </html>
